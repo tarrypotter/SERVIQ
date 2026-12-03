@@ -363,6 +363,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeri
 @media print{body *{visibility:hidden}.receipt-print,.receipt-print *{visibility:visible}.receipt-print{display:block;position:absolute;left:0;top:0;width:100%}}
 
 </style>
+<meta name="description" content="주문·결제 기록·재고·환불·정산을 한곳에서 이어 주는 오프라인 우선 POS. 서버 없이 브라우저에서 작동합니다.">
+<meta name="application-name" content="SERVIQ">
+<meta name="apple-mobile-web-app-title" content="SERVIQ">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="SERVIQ — 매장 POS">
+<meta property="og:description" content="주문·결제 기록·재고·환불·정산을 한곳에서.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./icon-512.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./ux.css">
 </head>
 <body>
 <!-- 4. HTML App Shell -->
@@ -1860,5 +1873,6 @@ App.boot();
 
 })();
 </script>
+<script src="./ux.js" defer></script>
 </body>
 </html>
