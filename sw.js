@@ -1,5 +1,5 @@
 /* SERVIQ service worker — the whole POS runs offline */
-const CACHE = 'serviq-v4';
+const CACHE = 'serviq-v5';
 const ASSETS = [
   './',
   './index.html',
