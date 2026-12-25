@@ -78,12 +78,12 @@ svg{display:block;flex:none}
 .brandline .sub{font-size:12px;color:var(--text-2);line-height:1.2}
 .iconbtn{position:relative;width:var(--tap);height:var(--tap);display:grid;place-items:center;border-radius:var(--r-m);color:var(--text);transition:background var(--t-fast),transform var(--t-fast)}
 .iconbtn:active{background:var(--surface-2);transform:scale(.94)}
-.iconbtn .dot{position:absolute;top:8px;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+.iconbtn .dot{position:absolute;top:8px;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;line-height:16px;text-align:center}
 #view{grid-row:2;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative;min-height:0}
 .screen{padding:var(--sp-2) calc(16px + var(--sar)) var(--sp-8) calc(16px + var(--sal));max-width:1180px;margin:0 auto;animation:scr-in 160ms var(--ease)}
 @keyframes scr-in{from{opacity:.4}to{opacity:1}}
 .tabbar{grid-row:3;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--border);padding:0 var(--sar) var(--sab) var(--sal);z-index:6}
-.tab{height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:550;color:var(--text-2);transition:color var(--t-fast)}
+.tab{height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:550;color:var(--text-2);transition:color var(--t-fast)}
 .tab .ico{transition:transform var(--t-fast) var(--ease)}
 .tab:active .ico{transform:scale(.86)}
 .tab[aria-current="page"]{color:var(--primary)}
@@ -225,7 +225,8 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .cline{padding:12px 0;border-top:1px dashed var(--border-strong)}
 .cline:first-child{border-top:0}
 .cart-empty{padding:var(--sp-8) var(--sp-4);text-align:center;color:var(--text-2)}
-.linkbtn{color:var(--primary);font-weight:600;font-size:13px;min-height:32px;padding:0 2px}
+.linkbtn{color:var(--primary);font-weight:600;font-size:14px;min-height:44px;margin:-6px -8px;padding:0 8px}
+button.badge{position:relative;min-height:32px;padding:0 10px 0 8px;font-size:13px}button.badge::after{content:"";position:absolute;inset:-6px}
 .linkbtn.d{color:var(--danger-text)}
 
 /* Tables grid */
@@ -248,6 +249,8 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .sheet.dialog.on{transform:translate(-50%,-50%);opacity:1}
 .sheet.dialog .sheet-f{padding-bottom:14px;border:0}
 .sheet.dialog .grab{display:none}
+.sheet.dialog .sheet-h{padding-top:18px}
+input[type=file]::file-selector-button{min-height:32px;margin-right:12px;padding:0 14px;border:0;border-radius:8px;background:var(--primary-soft);color:var(--primary);font:inherit;font-weight:600}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);width:100%;min-height:46px;padding:0 12px;border:1px solid var(--border-strong);border-radius:10px;font-size:15px;transition:background var(--t-fast),border-color var(--t-fast)}
 .opt[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:600}
 .optgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -277,7 +280,7 @@ body:has(.sheet.on) #toasts{bottom:auto;top:calc(var(--sat) + 12px)}
 .chart h3{font-size:15px;font-weight:650}
 .chart .cap{font-size:13px;color:var(--text-2);margin-bottom:6px}
 .chart svg{width:100%;height:auto;overflow:visible}
-.chart text{fill:var(--text-2);font-size:11px;font-variant-numeric:tabular-nums}
+.chart text{fill:var(--text-2);font-size:12px;font-variant-numeric:tabular-nums}
 .chart .grid-l{stroke:var(--border);stroke-width:1}
 .chart .hit{fill:transparent}
 .chart .bar{fill:var(--c1)}
@@ -286,7 +289,7 @@ body:has(.sheet.on) #toasts{bottom:auto;top:calc(var(--sat) + 12px)}
 .chart .ar{fill:var(--c1);opacity:.1}
 .chart .pt{fill:var(--c1);stroke:var(--surface);stroke-width:2}
 .chart details{margin-top:8px;font-size:13px}
-.chart summary{color:var(--text-2);cursor:pointer;min-height:28px}
+.chart summary{color:var(--text-2);cursor:pointer;min-height:44px;line-height:44px}
 #tip{position:fixed;z-index:95;background:#172033;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;pointer-events:none;display:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hbar{display:flex;flex-direction:column;gap:8px}
 .hbar .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
@@ -993,7 +996,7 @@ const UI={
   table:(cols,rows)=>html`<div class="tbl-wrap"><table class="tbl"><thead><tr>${cols.map(c=>html`<th class="${c.r?'r':''}">${c.t}</th>`)}</tr></thead><tbody>${rows.map(r=>html`<tr>${r.map((v,i)=>html`<td class="${cols[i].r?'r':''}">${v}</td>`)}</tr>`)}</tbody></table></div>`
 };
 const Toast={
-  show(msg,type='',undo){const box=document.getElementById('toasts');while(box.children.length>=3)box.firstChild.remove();const t=document.createElement('div');t.className='toast '+type;t.setAttribute('role',type==='err'?'alert':'status');t.innerHTML=html`${ico(type==='err'?'alert':'check','s')}<span>${msg}</span>`.s;
+  show(msg,type='',undo){const box=document.getElementById('toasts');[...box.children].forEach(x=>{if(!undo&&x.dataset.m===msg)x.remove()});while(box.children.length>=3)box.firstChild.remove();const t=document.createElement('div');t.className='toast '+type;t.dataset.m=msg;t.setAttribute('role',type==='err'?'alert':'status');t.innerHTML=html`${ico(type==='err'?'alert':'check','s')}<span>${msg}</span>`.s;
     if(undo){const b=document.createElement('button');b.textContent='실행 취소';b.onclick=()=>{undo();t.remove()};t.appendChild(b)}
     box.appendChild(t);setTimeout(()=>t.remove(),undo?5000:type==='err'?4500:2400)},
   ok:m=>Toast.show(m,'ok'),err:m=>Toast.show(m,'err')
@@ -1093,7 +1096,7 @@ const Nav={
   saveScroll(){const v=document.getElementById('view');if(v&&this.cur)this.cur.scroll=v.scrollTop},
   canBack(){return Sheet.stack.length>0||this.stack.length>1||this.tab!=='home'},
   async onBack(){
-    if(document.getElementById('onb')){return}
+    if(document.getElementById('onb')){if(Onboarding.st&&Onboarding.st.i>0){Onboarding.st.i--;Onboarding.paint();if(Onboarding.st.i>0)this.guard()}return}
     if(Sheet.stack.length){await Sheet.close();this.guard();return}
     if(this.stack.length>1){this.pop();this.guard();return}
     if(this.tab!=='home'){this.switchTab('home');this.guard();return}
@@ -1791,7 +1794,7 @@ const Onboarding={
   open(tour){this.st={i:0,tour,name:'',industry:'cafe',taxInclusive:true,taxRate:'10'};this.paint()},
   steps(){const s=this.st;const warn=DB.mode==='idb'?'':html`<div class="banner warn">${ico('alert','s')}<span>${DB.mode==='ls'?'지금 환경에서는 제한된 저장 방식만 쓸 수 있습니다.':'지금 환경에서는 저장소를 쓸 수 없어 창을 닫으면 설정과 데이터를 다시 입력해야 합니다.'}</span></div>`;
     return[
-    html`<div style="margin-bottom:22px">${new Safe(LOGO.s.replace('class="logo"','width="56" height="56"'))}</div><h2>매장 하루를 한 줄 테이프로.</h2><p class="muted">SERVIQ는 주문, 결제 기록, 재고, 환불, 정산을 한곳에서 이어 주는 POS입니다. 서버 없이 이 브라우저에서 작동합니다.</p>`,
+    html`<div style="margin-bottom:22px">${new Safe(LOGO.s.replace('class="logo"','width="56" height="56"'))}</div><h2>매장 하루를 한 줄 테이프로.</h2><p class="muted">주문, 결제 기록, 재고, 환불, 정산을 한곳에서 봐요.</p>`,
     html`<h2>매장 이름을 알려 주세요.</h2><div class="field"><label for="onb-name">매장명</label><input class="input" id="onb-name" maxlength="40" value="${s.name}" data-onb="name" placeholder="예: 동네 커피"></div>`,
     html`<h2>어떤 매장인가요?</h2><div class="stack" style="gap:8px">${Object.entries(C.INDUSTRY).map(([k,l])=>html`<button type="button" class="opt" ${UI.a('onb.set',{k:'industry',v:k})} ${ab('aria-pressed',s.industry===k)}>${l}</button>`)}</div>`,
     html`<h2>세금은 어떻게 계산할까요?</h2><div class="stack">${UI.seg('onb.set2',String(s.taxInclusive),[['true','가격에 세금 포함'],['false','세금 별도']])}<div class="field"><label for="onb-tax">기본 세율 (%)</label><input class="input num" id="onb-tax" inputmode="decimal" value="${s.taxRate}" data-onb="taxRate"></div><p class="small muted">한국 소매 가격은 보통 부가세 10% 포함입니다. 설정에서 바꿀 수 있습니다.</p></div>`,
@@ -1821,7 +1824,7 @@ Object.assign(Actions,{
     if(s.i===1&&!s.tour&&!s.name.trim()){Toast.err('매장명을 입력하세요.');return}
     if(s.i===3&&!s.tour){const b=U.parsePct(s.taxRate);if(Number.isNaN(b)||b>10000){Toast.err('세율은 0~100 사이 숫자로 입력하세요.');return}}
     if(s.i===o.steps().length-1){if(s.tour)o.close();else await o.finish();return}
-    s.i++;o.paint()}
+    s.i++;o.paint();Nav.guard()}
 });
 /* ===== App ===== */
 const App={
