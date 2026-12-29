@@ -1,5 +1,5 @@
 /* SERVIQ service worker — the whole POS runs offline */
-const CACHE = 'serviq-v6';
+const CACHE = 'serviq-v7.0.0';
 const ASSETS = [
   './',
   './index.html',
@@ -8,8 +8,11 @@ const ASSETS = [
   './icon-512.png',
   './apple-touch-icon.png',
   './favicon-32.png',
-  './ux.css',
-  './ux.js'
+  './ux.css?v=700',
+  './ux.js?v=700',
+  './plus.css?v=700',
+  './plus.js?v=700',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -23,7 +26,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('serviq-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

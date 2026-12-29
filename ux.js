@@ -49,9 +49,9 @@
     var rows = topSellers();
     if (!rows.length) return;
     var box = toolbar.querySelector('.svq');
-    var html = '<span class="lbl">⚡ 자주 파는</span>' + rows.map(function (r) {
+    var html = '<span class="lbl">자주 팔려요</span>' + rows.map(function (r) {
       return '<button type="button" data-a="pos.add" data-id="' + esc(r.p.id) + '" aria-label="' + esc(r.p.name) + ' 담기">' +
-        '<em>' + (r.p.icon || '🛒') + '</em><span>' + esc(r.p.name) + '</span><span class="amt">' + won(r.p.price) + '</span></button>';
+        '<em>' + (r.p.icon || '') + '</em><span>' + esc(r.p.name) + '</span><span class="amt">' + won(r.p.price) + '</span></button>';
     }).join('');
     if (!box) {
       box = document.createElement('div');
@@ -75,8 +75,8 @@
     var hasProducts = store('products').length > 0;
     if (hasProducts) return;
     empty.insertAdjacentHTML('beforeend',
-      '<button type="button" class="sv-sample" data-a="sample.add">🎬 샘플 데이터로 둘러보기</button>' +
-      '<div class="sv-note">가상 상품·주문 46건이 생깁니다. 설정에서 한 번에 지울 수 있어요.</div>');
+      '<button type="button" class="sv-sample" data-a="sample.add">예시로 둘러보기</button>' +
+      '<div class="sv-note">지어낸 상품과 주문이 들어가요. 백업 화면에서 한 번에 지워요.</div>');
   }
 
   function enhance() {
@@ -134,7 +134,7 @@
   function pwa() {
     var chip = document.createElement('div');
     chip.className = 'ux-chip';
-    chip.innerHTML = '<span>오프라인 · 결제 기록은 이 기기에 저장됩니다</span>';
+    chip.innerHTML = '<span>오프라인 · 결제 기록은 이 기기에 저장돼요</span>';
     document.body.appendChild(chip);
     function net() { chip.classList.toggle('offline', !navigator.onLine); chip.classList.toggle('on', !navigator.onLine); }
     window.addEventListener('online', net); window.addEventListener('offline', net); net();
@@ -146,7 +146,7 @@
             w.addEventListener('statechange', function () {
               if (w.state === 'installed' && navigator.serviceWorker.controller) {
                 var t = document.getElementById('toasts');
-                if (t) t.insertAdjacentHTML('beforeend', '<div class="toast">새 버전이 준비됐어요. 새로고침하면 적용됩니다.</div>');
+                if (t) t.insertAdjacentHTML('beforeend', '<div class="toast">새 버전이 준비됐어요. 새로고침하면 적용돼요.</div>');
               }
             });
           }
@@ -162,7 +162,7 @@
       if (btn) return;
       btn = document.createElement('button');
       btn.className = 'ux-install';
-      btn.innerHTML = '⬇ 앱으로 설치';
+      btn.innerHTML = '앱으로 설치';
       btn.addEventListener('click', function () {
         if (!deferred) return;
         deferred.prompt();

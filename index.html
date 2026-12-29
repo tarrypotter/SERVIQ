@@ -366,11 +366,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeri
 @media print{body *{visibility:hidden}.receipt-print,.receipt-print *{visibility:visible}.receipt-print{display:block;position:absolute;left:0;top:0;width:100%}}
 
 </style>
-<meta name="description" content="주문·결제 기록·재고·환불·정산을 한곳에서 이어 주는 오프라인 우선 POS. 서버 없이 브라우저에서 작동합니다.">
+<meta name="description" content="주문·결제 기록·재고·환불·정산을 한곳에서 이어 주는 오프라인 우선 POS. 서버 없이 브라우저에서 작동해요.">
 <meta name="application-name" content="SERVIQ">
 <meta name="apple-mobile-web-app-title" content="SERVIQ">
 <meta name="format-detection" content="telephone=no">
-<meta property="og:title" content="SERVIQ — 매장 POS">
+<meta property="og:title" content="SERVIQ 매장 POS">
 <meta property="og:description" content="주문·결제 기록·재고·환불·정산을 한곳에서.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="./icon-512.png">
@@ -378,7 +378,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeri
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./ux.css">
+<link rel="stylesheet" href="./ux.css?v=700">
+<link rel="stylesheet" href="./plus.css?v=700">
 </head>
 <body>
 <!-- 4. HTML App Shell -->
@@ -399,7 +400,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeri
 (function(){'use strict';
 /* ===== 1. App Constants ===== */
 const C = Object.freeze({
-  APP:'SERVIQ', VERSION:'1.0.0', SCHEMA:1, DB:'serviq_db', LS_FALLBACK:'serviq.fallback.v1', LS_UI:'serviq.ui', LS_CART:'serviq.cart', STORE_ID:'store_main',
+  APP:'SERVIQ', VERSION:'2.0.0', SCHEMA:1, DB:'serviq_db', LS_FALLBACK:'serviq.fallback.v1', LS_UI:'serviq.ui', LS_CART:'serviq.cart', STORE_ID:'store_main',
   STORES:['settings','stores','categories','products','productVariants','orders','payments','refunds','inventoryMovements','tables','customers','pointTransactions','employees','businessSessions','cashMovements','auditLogs','appMeta'],
   METHODS:{cash:'현금',card:'카드',transfer:'계좌이체',easy:'간편결제'},
   ORDER_TYPES:{here:'매장',togo:'포장',delivery:'배달',table:'테이블'},
@@ -521,7 +522,7 @@ class IDBBackend{
       clear:s=>{changes.push(['clear',s]);return p(tx.objectStore(s).clear())}
     };
     tx.oncomplete=()=>{Data.apply(changes);res(result)};
-    tx.onabort=()=>rej(failed||tx.error||new Error('트랜잭션이 중단되었습니다'));
+    tx.onabort=()=>rej(failed||tx.error||new Error('트랜잭션이 중단됐어요'));
     tx.onerror=()=>{};
     Promise.resolve().then(()=>fn(ctx)).then(r=>{result=r},e=>{failed=e;try{tx.abort()}catch(_){rej(e)}});
   })}
@@ -546,7 +547,7 @@ class MemBackend{
     };
     const result=await fn(ctx);
     if(this.ls){const before=Object.fromEntries(C.STORES.map(s=>[s,new Map(Data.maps[s])]));Data.apply(changes);
-      try{localStorage.setItem(C.LS_FALLBACK,JSON.stringify(Data.dump()))}catch(e){Data.maps=before;throw new UserError('브라우저 저장 공간이 부족해 저장하지 못했습니다. 백업 후 데이터를 정리하세요.','STORAGE')}
+      try{localStorage.setItem(C.LS_FALLBACK,JSON.stringify(Data.dump()))}catch(e){Data.maps=before;throw new UserError('브라우저 저장 공간이 부족해 저장하지 못했어요. 백업 후 데이터를 정리하세요.','STORAGE')}
     }else Data.apply(changes);
     return result
   }
@@ -599,9 +600,9 @@ const DB = {
   async tx(stores,fn){
     try{const r=await this.backend.run(stores,fn);try{this.channel&&this.channel.postMessage(1)}catch(e){}App.refreshSoon();return r}
     catch(e){if(e instanceof UserError)throw e;this.lastError=e;Log.add('저장 실패: '+(e&&e.message));
-      if(e&&e.name==='ConstraintError')throw new UserError('이미 처리된 요청입니다. 중복으로 저장하지 않았습니다.','DUP');
-      if(e&&e.name==='QuotaExceededError')throw new UserError('저장 공간이 부족해 저장하지 못했습니다. 백업 후 공간을 확보하세요.','STORAGE');
-      throw new UserError('저장하지 못했습니다. 변경 사항은 적용되지 않았습니다.','STORAGE')}
+      if(e&&e.name==='ConstraintError')throw new UserError('이미 처리된 요청이에요. 중복으로 저장하지 않았어요.','DUP');
+      if(e&&e.name==='QuotaExceededError')throw new UserError('저장 공간이 부족해 저장하지 못했어요. 백업 후 공간을 확보하세요.','STORAGE');
+      throw new UserError('저장하지 못했어요. 변경 사항은 적용되지 않았어요.','STORAGE')}
   }
 };
 const Log = {items:[],add(m){this.items.unshift({at:Date.now(),m:String(m)});this.items.length=Math.min(this.items.length,100)}};
@@ -611,8 +612,8 @@ const audit=(ctx,type,text,ref,extra)=>ctx.add('auditLogs',rec({type,text,refId:
 
 /* ===== 7-14. Validation + domain services ===== */
 const V = {
-  money(v,label,{min=0}={}){const n=U.parseInt(v);if(Number.isNaN(n))throw new UserError(label+': 0 이상의 정수를 입력하세요.');if(n<min)throw new UserError(`${label}: ${min} 이상이어야 합니다.`);if(n>C.MAX_MONEY)throw new UserError(label+': 금액이 너무 큽니다.');return n},
-  qty(v,label){const n=U.parseInt(v);if(Number.isNaN(n)||n<=0)throw new UserError(label+': 1 이상의 정수를 입력하세요.');if(n>1000000)throw new UserError(label+': 수량이 너무 큽니다.');return n},
+  money(v,label,{min=0}={}){const n=U.parseInt(v);if(Number.isNaN(n))throw new UserError(label+': 0 이상의 정수를 입력하세요.');if(n<min)throw new UserError(`${label}: ${min} 이상이어야 해요.`);if(n>C.MAX_MONEY)throw new UserError(label+': 금액이 너무 커요.');return n},
+  qty(v,label){const n=U.parseInt(v);if(Number.isNaN(n)||n<=0)throw new UserError(label+': 1 이상의 정수를 입력하세요.');if(n>1000000)throw new UserError(label+': 수량이 너무 커요.');return n},
   text(v,label,max=80){const s=String(v??'').trim();if(!s)throw new UserError(label+'을(를) 입력하세요.');if(s.length>max)throw new UserError(`${label}은(는) ${max}자 이내로 입력하세요.`);return s}
 };
 const emp=()=>App.empName();
@@ -629,7 +630,7 @@ const CatalogService = {
     if(j<0||j>=all.length)return;const a=all[i],b=all[j],t=a.sort;a.sort=b.sort;b.sort=t;if(a.sort===b.sort)b.sort++;await ctx.put('categories',touch(a));await ctx.put('categories',touch(b))})},
   /* Products are never deleted with their category: moved to target or left uncategorised. */
   async deleteCategory(id,target){return DB.tx(['categories','products','auditLogs'],async ctx=>{
-    const c=await ctx.get('categories',id);if(!c)throw new UserError('카테고리를 찾을 수 없습니다.');
+    const c=await ctx.get('categories',id);if(!c)throw new UserError('카테고리를 찾을 수 없어요.');
     const ps=(await ctx.getAll('products')).filter(p=>p.categoryId===id);
     for(const p of ps){p.categoryId=target||null;await ctx.put('products',touch(p))}
     c.deletedAt=Date.now();await ctx.put('categories',touch(c));
@@ -650,7 +651,7 @@ const CatalogService = {
       out.optionGroups=(d.optionGroups||[]).map(g=>({id:g.id||U.uid(),name:V.text(g.name,'옵션 그룹 이름',30),multi:!!g.multi,required:!!g.required,
         choices:(g.choices||[]).map(c=>({id:c.id||U.uid(),name:V.text(c.name,'옵션 이름',30),priceDelta:V.money(c.priceDelta===''?0:c.priceDelta,'옵션 추가 금액'),stockUse:V.money(c.stockUse===''||c.stockUse==null?0:c.stockUse,'추가 재고 사용량')}))}));
       out.optionGroups.forEach(g=>{if(!g.choices.length)throw new UserError(`옵션 그룹 "${g.name}"에 선택지를 추가하세요.`)});
-      if(!out.optionGroups.length)throw new UserError('옵션형 상품에는 옵션 그룹이 하나 이상 필요합니다.');
+      if(!out.optionGroups.length)throw new UserError('옵션형 상품에는 옵션 그룹이 하나 이상 필요해요.');
       if(d.stockGroupId&&out.trackStock){const g=out.optionGroups.find(x=>x.id===d.stockGroupId);if(g&&!g.multi)out.stockGroupId=g.id}
     }
     return out
@@ -659,13 +660,13 @@ const CatalogService = {
     const f=this.normalise(d);const initial=d.initialStock===''||d.initialStock==null?0:V.money(d.initialStock,'초기 재고');
     return DB.tx(['products','productVariants','inventoryMovements','auditLogs'],async ctx=>{
       const all=await ctx.getAll('products');
-      if(f.sku&&all.some(p=>p.sku===f.sku&&p.id!==d.id&&!p.deletedAt))throw new UserError('이미 사용 중인 SKU입니다.');
+      if(f.sku&&all.some(p=>p.sku===f.sku&&p.id!==d.id&&!p.deletedAt))throw new UserError('이미 사용 중인 SKU이에요.');
       let p=d.id?await ctx.get('products',d.id):null;const isNew=!p;
       p=p?touch({...p,...f}):rec({...f,metadata:d.metadata||{},id:d.id||U.uid()});
       await ctx.put('products',p);
       const allV=(await ctx.getAll('productVariants')).filter(v=>v.productId===p.id&&!v.deletedAt);
       const want=this.variantsFor(p,p.optionGroups);
-      for(const v of allV){if(!want.some(w=>w.id===v.id)){if(v.stock!==0)throw new UserError(`재고가 남은 항목(${v.name})은 추적을 해제할 수 없습니다. 재고를 0으로 조정한 뒤 변경하세요.`);v.deletedAt=Date.now();await ctx.put('productVariants',touch(v))}}
+      for(const v of allV){if(!want.some(w=>w.id===v.id)){if(v.stock!==0)throw new UserError(`재고가 남은 항목(${v.name})은 추적을 해제할 수 없어요. 재고를 0으로 조정한 뒤 변경하세요.`);v.deletedAt=Date.now();await ctx.put('productVariants',touch(v))}}
       for(const w of want){let v=await ctx.get('productVariants',w.id);if(!v){v=rec({...w,productId:p.id,stock:0,metadata:d.metadata||{}});await ctx.put('productVariants',v)}else if(v.deletedAt||v.name!==w.name){delete v.deletedAt;v.name=w.name;await ctx.put('productVariants',touch(v))}}
       if(isNew&&initial>0&&want.length===1)await InventoryService.move(ctx,want[0].id,p.id,initial,'RESTOCK','PRODUCT',p.id,U.uid(),'초기 재고',d.metadata);
       await audit(ctx,'PRODUCT',(isNew?'상품 등록: ':'상품 수정: ')+p.name,p.id);return p})
@@ -680,19 +681,19 @@ const CatalogService = {
 const InventoryService = {
   /* Only way stock changes. `key` is unique, so a retry can't double-apply. */
   async move(ctx,variantId,productId,delta,reason,refType,refId,key,memo,metadata){
-    const v=await ctx.get('productVariants',variantId);if(!v)throw new UserError('재고 항목을 찾을 수 없습니다.');
+    const v=await ctx.get('productVariants',variantId);if(!v)throw new UserError('재고 항목을 찾을 수 없어요.');
     await ctx.add('inventoryMovements',rec({id:key,productId,variantId,quantityDelta:delta,reason,referenceType:refType,referenceId:refId,memo:memo||'',stockAfter:v.stock+delta,metadata:metadata||{}}));
     v.stock+=delta;await ctx.put('productVariants',touch(v));return v
   },
   /* kind: RESTOCK(+) ISSUE(-) WASTE(-) ADJUSTMENT(count := target) */
   async apply({opId,variantId,kind,qty,memo}){
     return DB.tx(['productVariants','inventoryMovements','auditLogs'],async ctx=>{
-      const v=await ctx.get('productVariants',variantId);if(!v)throw new UserError('재고 항목을 찾을 수 없습니다.');
+      const v=await ctx.get('productVariants',variantId);if(!v)throw new UserError('재고 항목을 찾을 수 없어요.');
       if(await ctx.get('inventoryMovements',opId))return v;
       let delta;
-      if(kind==='ADJUSTMENT'){const t=U.parseInt(qty);if(Number.isNaN(t))throw new UserError('실제 수량은 0 이상의 정수로 입력하세요.');delta=t-v.stock;if(delta===0)throw new UserError('현재 재고와 같아 조정할 내용이 없습니다.')}
+      if(kind==='ADJUSTMENT'){const t=U.parseInt(qty);if(Number.isNaN(t))throw new UserError('실제 수량은 0 이상의 정수로 입력하세요.');delta=t-v.stock;if(delta===0)throw new UserError('현재 재고와 같아 조정할 내용이 없어요.')}
       else{const q=V.qty(qty,'수량');delta=kind==='RESTOCK'?q:-q}
-      if(v.stock+delta<0)throw new UserError(`재고가 부족합니다. 현재 ${v.stock}개까지만 처리할 수 있습니다.`);
+      if(v.stock+delta<0)throw new UserError(`재고가 부족해요. 현재 ${v.stock}개까지만 처리할 수 있어요.`);
       const r=await this.move(ctx,variantId,v.productId,delta,kind,'MANUAL',opId,opId,memo);
       const p=Data.get('products',v.productId);
       await audit(ctx,'INVENTORY',`재고 ${C.MOVE[kind]}: ${p?p.name:''} ${delta>0?'+':''}${delta}`,v.productId);return r})
@@ -714,8 +715,8 @@ const OrderService = {
     const need=new Map();
     for(const l of lines)if(l.trackStock&&l.variantId){need.set(l.variantId,(need.get(l.variantId)||0)+l.quantity*l.stockUsePerUnit)}
     for(const [vid,q] of need){const v=await ctx.get('productVariants',vid);
-      if(!v||v.deletedAt)throw new UserError('재고 항목이 삭제되어 판매할 수 없습니다. 장바구니를 확인하세요.');
-      if(v.stock<q){if(set.stockPolicy==='block')throw new UserError(`재고가 부족합니다: ${lines.find(l=>l.variantId===vid).productNameSnapshot} (남은 수량 ${v.stock})`,'STOCK');
+      if(!v||v.deletedAt)throw new UserError('재고 항목이 삭제되어 판매할 수 없어요. 장바구니를 확인하세요.');
+      if(v.stock<q){if(set.stockPolicy==='block')throw new UserError(`재고가 부족해요: ${lines.find(l=>l.variantId===vid).productNameSnapshot} (남은 수량 ${v.stock})`,'STOCK');
         if(!force){const e=new UserError('재고 부족 확인 필요','STOCK_WARN');e.detail={name:lines.find(l=>l.variantId===vid).productNameSnapshot,stock:v.stock,need:q};throw e}}}
     for(const l of lines)if(l.trackStock&&l.variantId)await InventoryService.move(ctx,l.variantId,l.productId,-l.quantity*l.stockUsePerUnit,'SALE','ORDER',order.id,`${sourceKey}:${l.lineId}:SALE`,'',meta)
   },
@@ -726,24 +727,24 @@ const OrderService = {
     return order
   },
   validateTender(pays,total){
-    if(!Array.isArray(pays))throw new UserError('결제 정보가 없습니다.');
+    if(!Array.isArray(pays))throw new UserError('결제 정보가 없어요.');
     const seen=new Set();let sum=0;
-    for(const p of pays){if(!C.METHODS[p.method])throw new UserError('알 수 없는 결제 수단입니다.');if(seen.has(p.method))throw new UserError('같은 결제 수단이 중복되었습니다.');seen.add(p.method);if(!Number.isSafeInteger(p.amount)||p.amount<=0)throw new UserError('결제 금액을 확인하세요.');sum+=p.amount}
-    if(sum!==total)throw new UserError(`결제 합계(${won(sum)})가 결제할 금액(${won(total)})과 일치하지 않습니다.`,'TENDER');
+    for(const p of pays){if(!C.METHODS[p.method])throw new UserError('알 수 없는 결제 수단이에요.');if(seen.has(p.method))throw new UserError('같은 결제 수단이 중복됐어요.');seen.add(p.method);if(!Number.isSafeInteger(p.amount)||p.amount<=0)throw new UserError('결제 금액을 확인하세요.');sum+=p.amount}
+    if(sum!==total)throw new UserError(`결제 합계(${won(sum)})가 결제할 금액(${won(total)})과 일치하지 않아요.`,'TENDER');
   },
   async recordPayment(ctx,order,payments,{cashReceived,checkoutId,session,meta,at}){
     this.validateTender(payments,order.grandTotal);
     const t=at||Date.now();
     for(let i=0;i<payments.length;i++){const p=payments[i];
-      const m={...(meta||{})};if(p.method==='cash'&&cashReceived!=null){if(cashReceived<p.amount)throw new UserError('받은 금액이 현금 결제액보다 적습니다.');m.received=cashReceived;m.change=cashReceived-p.amount}
+      const m={...(meta||{})};if(p.method==='cash'&&cashReceived!=null){if(cashReceived<p.amount)throw new UserError('받은 금액이 현금 결제액보다 적어요.');m.received=cashReceived;m.change=cashReceived-p.amount}
       await ctx.add('payments',rec({id:`${checkoutId}:${p.method}`,orderId:order.id,method:p.method,amount:p.amount,status:'recorded',businessSessionId:session?session.id:null,createdAt:t,metadata:m}))}
     order.paymentStatus='paid';order.paidAt=t;order.paidTotal=order.grandTotal;
     if(session&&!order.businessSessionId)order.businessSessionId=session.id;
   },
   async settlePoints(ctx,order,set,meta,at){
     if(!order.customerId){if(order.pointsUsed)throw new UserError('포인트를 사용하려면 고객을 선택하세요.');return}
-    const c=await ctx.get('customers',order.customerId);if(!c||c.deletedAt)throw new UserError('고객 정보를 찾을 수 없습니다.');
-    if(order.pointsUsed>c.points)throw new UserError(`포인트 잔액(${c.points}P)이 부족합니다.`);
+    const c=await ctx.get('customers',order.customerId);if(!c||c.deletedAt)throw new UserError('고객 정보를 찾을 수 없어요.');
+    if(order.pointsUsed>c.points)throw new UserError(`포인트 잔액(${c.points}P)이 부족해요.`);
     if(order.pointsUsed>0){c.points-=order.pointsUsed;await ctx.add('pointTransactions',rec({id:order.id+':USE',customerId:c.id,orderId:order.id,delta:-order.pointsUsed,type:'USE',balanceAfter:c.points,createdAt:at,metadata:meta||{}}))}
     const earn=Math.floor(order.grandTotal*(set.pointRateBp||0)/10000);order.pointsEarned=earn;
     if(earn>0){c.points+=earn;await ctx.add('pointTransactions',rec({id:order.id+':EARN',customerId:c.id,orderId:order.id,delta:earn,type:'EARN',balanceAfter:c.points,createdAt:at,metadata:meta||{}}))}
@@ -753,7 +754,7 @@ const OrderService = {
      The checkoutId becomes the order id, so double taps resolve to one order. */
   async place(d){return DB.tx(ORDER_STORES,async ctx=>{
     const existing=await ctx.get('orders',d.checkoutId);if(existing)return{order:existing,duplicate:true};
-    if(!d.lines||!d.lines.length)throw new UserError('장바구니가 비어 있습니다.');
+    if(!d.lines||!d.lines.length)throw new UserError('장바구니가 비어 있어요.');
     const set=await ctx.get('settings','main');const at=d.at||Date.now();const meta=d.sample?{sample:true}:{};
     const session=d.sample?null:(await ctx.getAll('businessSessions')).find(s=>s.status==='open')||null;
     const order=rec({id:d.checkoutId,orderNumber:await this.nextNumber(ctx,set,at),businessSessionId:session?session.id:null,orderType:d.orderType||'here',tableId:d.tableId||null,customerId:d.customerId||null,memo:d.memo||'',items:d.lines.map((l,i)=>this.snapshotLine(l,i)),orderDiscount:d.orderDiscount||null,pointsUsed:d.pointsUsed||0,taxInclusive:set.taxInclusive,paymentStatus:'unpaid',fulfillmentStatus:'received',statusHistory:[{status:'received',at,by:emp()}],refundedTotal:0,paidTotal:0,createdAt:at,completedAt:null,metadata:meta,addIds:[]});
@@ -761,36 +762,36 @@ const OrderService = {
     await this.commitStock(ctx,order,order.items,set,d.force,meta,order.id);
     if(d.payments){await this.recordPayment(ctx,order,d.payments,{cashReceived:d.cashReceived,checkoutId:d.checkoutId,session,meta,at});await this.settlePoints(ctx,order,set,meta,at);
       if(d.complete){order.fulfillmentStatus='delivered';order.completedAt=at;order.statusHistory.push({status:'delivered',at,by:emp()})}}
-    if(order.tableId){const t=await ctx.get('tables',order.tableId);if(!t||t.deletedAt)throw new UserError('테이블을 찾을 수 없습니다.');if(t.status==='disabled'||t.status==='cleaning')throw new UserError('지금은 주문을 받을 수 없는 테이블입니다.');t.status='occupied';t.activeOrderIds=[...(t.activeOrderIds||[]),order.id];t.seatedAt=t.seatedAt||at;await ctx.put('tables',touch(t))}
+    if(order.tableId){const t=await ctx.get('tables',order.tableId);if(!t||t.deletedAt)throw new UserError('테이블을 찾을 수 없어요.');if(t.status==='disabled'||t.status==='cleaning')throw new UserError('지금은 주문을 받을 수 없는 테이블이에요.');t.status='occupied';t.activeOrderIds=[...(t.activeOrderIds||[]),order.id];t.seatedAt=t.seatedAt||at;await ctx.put('tables',touch(t))}
     await ctx.add('orders',order);
     await audit(ctx,'ORDER',`주문 ${order.orderNumber} ${d.payments?'결제 완료':'접수(미결제)'} ${won(order.grandTotal)}`,order.id,{createdAt:at,metadata:meta});
     return{order,duplicate:false}})},
   async addItems(orderId,addId,lines,force){return DB.tx(ORDER_STORES,async ctx=>{
-    const o=await ctx.get('orders',orderId);if(!o)throw new UserError('주문을 찾을 수 없습니다.');
+    const o=await ctx.get('orders',orderId);if(!o)throw new UserError('주문을 찾을 수 없어요.');
     if(o.addIds.includes(addId))return{order:o,duplicate:true};
-    if(o.paymentStatus!=='unpaid'||o.fulfillmentStatus==='cancelled')throw new UserError('결제되었거나 취소된 주문에는 추가할 수 없습니다.');
+    if(o.paymentStatus!=='unpaid'||o.fulfillmentStatus==='cancelled')throw new UserError('결제되었거나 취소된 주문에는 추가할 수 없어요.');
     const set=await ctx.get('settings','main');const add=lines.map((l,i)=>this.snapshotLine(l,i));
     await this.commitStock(ctx,o,add,set,force,{},addId);
     o.items=[...o.items,...add];o.addIds.push(addId);this.applyPricing(o,set);
     if(o.fulfillmentStatus==='delivered')o.fulfillmentStatus='preparing';
     await ctx.put('orders',touch(o));await audit(ctx,'ORDER',`주문 ${o.orderNumber} 상품 추가`,o.id);return{order:o,duplicate:false}})},
   async pay({orderId,checkoutId,payments,cashReceived,customerId,pointsUsed}){return DB.tx(ORDER_STORES,async ctx=>{
-    const o=await ctx.get('orders',orderId);if(!o)throw new UserError('주문을 찾을 수 없습니다.');
-    if(o.paymentStatus!=='unpaid'){if(await ctx.get('payments',`${checkoutId}:${(payments[0]||{}).method}`))return{order:o,duplicate:true};throw new UserError('이미 결제된 주문입니다.')}
-    if(o.fulfillmentStatus==='cancelled')throw new UserError('취소된 주문은 결제할 수 없습니다.');
+    const o=await ctx.get('orders',orderId);if(!o)throw new UserError('주문을 찾을 수 없어요.');
+    if(o.paymentStatus!=='unpaid'){if(await ctx.get('payments',`${checkoutId}:${(payments[0]||{}).method}`))return{order:o,duplicate:true};throw new UserError('이미 결제된 주문이에요.')}
+    if(o.fulfillmentStatus==='cancelled')throw new UserError('취소된 주문은 결제할 수 없어요.');
     const set=await ctx.get('settings','main');const session=(await ctx.getAll('businessSessions')).find(s=>s.status==='open')||null;const at=Date.now();
     o.customerId=customerId||o.customerId||null;o.pointsUsed=pointsUsed||0;this.applyPricing(o,set);
     await this.recordPayment(ctx,o,payments,{cashReceived,checkoutId,session,at});await this.settlePoints(ctx,o,set,{},at);
     await ctx.put('orders',touch(o));await audit(ctx,'PAYMENT',`주문 ${o.orderNumber} 결제 ${won(o.grandTotal)}`,o.id);return{order:o,duplicate:false}})},
   async setStatus(id,status){return DB.tx(['orders','auditLogs'],async ctx=>{
-    const o=await ctx.get('orders',id);if(!o)throw new UserError('주문을 찾을 수 없습니다.');
+    const o=await ctx.get('orders',id);if(!o)throw new UserError('주문을 찾을 수 없어요.');
     if(o.fulfillmentStatus===status)return o;
-    if(!(FUL_NEXT[o.fulfillmentStatus]||[]).includes(status))throw new UserError(`${C.FUL[o.fulfillmentStatus]} 상태에서는 변경할 수 없습니다.`);
+    if(!(FUL_NEXT[o.fulfillmentStatus]||[]).includes(status))throw new UserError(`${C.FUL[o.fulfillmentStatus]} 상태에서는 변경할 수 없어요.`);
     o.fulfillmentStatus=status;o.statusHistory.push({status,at:Date.now(),by:emp()});if(status==='delivered')o.completedAt=Date.now();else o.completedAt=null;
     await ctx.put('orders',touch(o));await audit(ctx,'ORDER',`주문 ${o.orderNumber}: ${C.FUL[status]}`,id);return o})},
   /* Only for unpaid orders. Paid orders go through RefundService. */
   async cancelUnpaid(id,reason){return DB.tx(ORDER_STORES,async ctx=>{
-    const o=await ctx.get('orders',id);if(!o)throw new UserError('주문을 찾을 수 없습니다.');
+    const o=await ctx.get('orders',id);if(!o)throw new UserError('주문을 찾을 수 없어요.');
     if(o.fulfillmentStatus==='cancelled')return o;
     if(o.paymentStatus!=='unpaid')throw new UserError('결제된 주문은 환불 절차로 취소하세요.');
     for(const l of o.items)if(l.trackStock&&l.variantId)await InventoryService.move(ctx,l.variantId,l.productId,l.quantity*l.stockUsePerUnit,'REVERSAL','ORDER',o.id,`${o.id}:${l.lineId}:REVERSAL`,reason||'미결제 취소');
@@ -807,13 +808,13 @@ const RefundService = {
     if(amount!=null){
       const lines=order.items.filter(l=>l.payableAmount-l.refundedAmount>0);const remain=lines.reduce((a,l)=>a+l.payableAmount-l.refundedAmount,0);
       if(!Number.isSafeInteger(amount)||amount<=0)throw new UserError('환불 금액을 입력하세요.');
-      if(amount>remain)throw new UserError(`환불 가능 금액(${won(remain)})을 초과했습니다.`);
+      if(amount>remain)throw new UserError(`환불 가능 금액(${won(remain)})을 초과했어요.`);
       const parts=Money.allocate(amount,lines.map(l=>l.payableAmount-l.refundedAmount));
       lines.forEach((l,i)=>{if(parts[i]>0)rows.push(this._row(l,0,parts[i]))});
     }else for(const it of items){if(!it.qty)continue;
-      const l=order.items.find(x=>x.lineId===it.lineId);if(!l)throw new UserError('환불 대상 상품을 찾을 수 없습니다.');
-      if(!Number.isSafeInteger(it.qty)||it.qty<0)throw new UserError('환불 수량이 올바르지 않습니다.');
-      if(l.refundedQty+it.qty>l.quantity)throw new UserError(`${l.productNameSnapshot}: 환불 가능 수량(${l.quantity-l.refundedQty}개)을 초과했습니다.`,'OVER');
+      const l=order.items.find(x=>x.lineId===it.lineId);if(!l)throw new UserError('환불 대상 상품을 찾을 수 없어요.');
+      if(!Number.isSafeInteger(it.qty)||it.qty<0)throw new UserError('환불 수량이 올바르지 않아요.');
+      if(l.refundedQty+it.qty>l.quantity)throw new UserError(`${l.productNameSnapshot}: 환불 가능 수량(${l.quantity-l.refundedQty}개)을 초과했어요.`,'OVER');
       const remain=l.payableAmount-l.refundedAmount;
       const amt=l.refundedQty+it.qty===l.quantity?remain:Math.min(remain,Money.rdiv(l.payableAmount*it.qty,l.quantity));
       rows.push(this._row(l,it.qty,amt));}
@@ -831,14 +832,14 @@ const RefundService = {
   /* {refundId,orderId,items|amount,allocations,reason,restock:{lineId:bool},cancelOrder,at} */
   async process(d){return DB.tx(['orders','payments','refunds','inventoryMovements','productVariants','customers','pointTransactions','businessSessions','tables','auditLogs','settings'],async ctx=>{
     const ex=await ctx.get('refunds',d.refundId);if(ex)return{refund:ex,duplicate:true};
-    const o=await ctx.get('orders',d.orderId);if(!o)throw new UserError('주문을 찾을 수 없습니다.');
-    if(!['paid','partial'].includes(o.paymentStatus))throw new UserError('환불할 수 있는 결제 내역이 없습니다.');
+    const o=await ctx.get('orders',d.orderId);if(!o)throw new UserError('주문을 찾을 수 없어요.');
+    if(!['paid','partial'].includes(o.paymentStatus))throw new UserError('환불할 수 있는 결제 내역이 없어요.');
     const pv=this.preview(o,d);
-    if(o.refundedTotal+pv.total>o.paidTotal)throw new UserError('환불 합계가 실제 결제 금액을 초과합니다.','OVER');
+    if(o.refundedTotal+pv.total>o.paidTotal)throw new UserError('환불 합계가 실제 결제 금액을 초과해요.','OVER');
     const remain=this.methodRemain(o,await ctx.getAll('payments'),await ctx.getAll('refunds'));
     const allocs=(d.allocations||this.defaultAlloc(remain,pv.total)).filter(a=>a.amount>0);let sum=0;
-    for(const a of allocs){if(!(a.amount<=(remain[a.method]||0)))throw new UserError(`${C.METHODS[a.method]||a.method} 환불액이 해당 수단 결제액을 초과합니다.`);sum+=a.amount}
-    if(sum!==pv.total)throw new UserError(`수단별 환불 합계(${won(sum)})가 환불 금액(${won(pv.total)})과 다릅니다.`);
+    for(const a of allocs){if(!(a.amount<=(remain[a.method]||0)))throw new UserError(`${C.METHODS[a.method]||a.method} 환불액이 해당 수단 결제액을 초과해요.`);sum+=a.amount}
+    if(sum!==pv.total)throw new UserError(`수단별 환불 합계(${won(sum)})가 환불 금액(${won(pv.total)})과 달라요.`);
     const session=(await ctx.getAll('businessSessions')).find(s=>s.status==='open')||null;const at=d.at||Date.now();
     const meta=o.metadata&&o.metadata.sample?{sample:true}:{};
     let ptsBack=0;
@@ -878,39 +879,39 @@ const SessionService = {
   },
   liveReport(s){return this.report(s,Data.list('payments'),Data.list('refunds'),Data.list('cashMovements'))},
   async open(openingCash){const v=V.money(openingCash,'시작 시재');return DB.tx(['businessSessions','auditLogs'],async ctx=>{
-    if((await ctx.getAll('businessSessions')).some(s=>s.status==='open'))throw new UserError('이미 영업 중입니다.');
+    if((await ctx.getAll('businessSessions')).some(s=>s.status==='open'))throw new UserError('이미 영업 중이에요.');
     const s=rec({status:'open',openingCash:v,openedAt:Date.now(),openedBy:emp(),closedAt:null,revisions:[]});await ctx.add('businessSessions',s);await audit(ctx,'SESSION','영업 시작, 시재 '+won(v),s.id);return s})},
   async cash(kind,amount,memo){const v=V.money(amount,'금액',{min:1});return DB.tx(['businessSessions','cashMovements','auditLogs'],async ctx=>{
-    const s=(await ctx.getAll('businessSessions')).find(x=>x.status==='open');if(!s)throw new UserError('영업 중일 때만 기록할 수 있습니다.');
+    const s=(await ctx.getAll('businessSessions')).find(x=>x.status==='open');if(!s)throw new UserError('영업 중일 때만 기록할 수 있어요.');
     const m=rec({businessSessionId:s.id,kind,amount:v,memo:String(memo||'').slice(0,100)});await ctx.add('cashMovements',m);await audit(ctx,'CASH',`현금 ${kind==='in'?'입금':'출금'} ${won(v)}`,s.id);return m})},
   async close(id,actual){const v=V.money(actual,'마감 시재');return DB.tx(['businessSessions','payments','refunds','cashMovements','auditLogs'],async ctx=>{
-    const s=await ctx.get('businessSessions',id);if(!s||s.status!=='open')throw new UserError('이미 마감된 영업입니다.');
+    const s=await ctx.get('businessSessions',id);if(!s||s.status!=='open')throw new UserError('이미 마감된 영업이에요.');
     const report=this.report(s,await ctx.getAll('payments'),await ctx.getAll('refunds'),await ctx.getAll('cashMovements'));
     Object.assign(s,{status:'closed',closedAt:Date.now(),closedBy:emp(),closingCash:v,expectedCash:report.expected,difference:v-report.expected,report});
     await ctx.put('businessSessions',touch(s));await audit(ctx,'SESSION',`영업 마감, 차액 ${won(s.difference)}`,id);return s})},
   /* Never overwrites silently: the previous figures go into `revisions`. */
   async reclose(id,actual,reason){const v=V.money(actual,'수정 시재');const why=V.text(reason,'수정 사유',100);return DB.tx(['businessSessions','payments','refunds','cashMovements','auditLogs'],async ctx=>{
-    const s=await ctx.get('businessSessions',id);if(!s||s.status!=='closed')throw new UserError('마감된 영업만 수정할 수 있습니다.');
+    const s=await ctx.get('businessSessions',id);if(!s||s.status!=='closed')throw new UserError('마감된 영업만 수정할 수 있어요.');
     s.revisions=[...(s.revisions||[]),{at:Date.now(),by:emp(),reason:why,closingCash:s.closingCash,expectedCash:s.expectedCash,difference:s.difference}];
     s.closingCash=v;s.difference=v-s.expectedCash;await ctx.put('businessSessions',touch(s));await audit(ctx,'SESSION',`정산 수정: 실사 ${won(v)} (${why})`,id);return s})}
 };
 
 const TableService = {
   async save(d){const number=V.text(d.number,'테이블 번호',10);const seats=V.qty(d.seats,'좌석 수');return DB.tx(['tables','auditLogs'],async ctx=>{
-    const all=await ctx.getAll('tables');if(all.some(t=>t.number===number&&t.id!==d.id&&!t.deletedAt))throw new UserError('이미 있는 테이블 번호입니다.');
+    const all=await ctx.getAll('tables');if(all.some(t=>t.number===number&&t.id!==d.id&&!t.deletedAt))throw new UserError('이미 있는 테이블 번호예요.');
     let t=d.id?await ctx.get('tables',d.id):null;const f={number,name:String(d.name||'').trim().slice(0,30),seats,zone:String(d.zone||'').trim().slice(0,20)};
-    if(t){if(d.status&&d.status!==t.status){if(t.status==='occupied')throw new UserError('이용 중인 테이블은 상태를 직접 바꿀 수 없습니다.');if(d.status==='occupied')throw new UserError('이용 중 상태는 주문을 받으면 자동으로 바뀝니다.');t.status=d.status}Object.assign(t,f);touch(t)}else t=rec({...f,status:'empty',activeOrderIds:[],metadata:d.metadata||{}});
+    if(t){if(d.status&&d.status!==t.status){if(t.status==='occupied')throw new UserError('이용 중인 테이블은 상태를 직접 바꿀 수 없어요.');if(d.status==='occupied')throw new UserError('이용 중 상태는 주문을 받으면 자동으로 바뀌어요.');t.status=d.status}Object.assign(t,f);touch(t)}else t=rec({...f,status:'empty',activeOrderIds:[],metadata:d.metadata||{}});
     await ctx.put('tables',t);await audit(ctx,'TABLE','테이블 저장: '+number,t.id);return t})},
-  async remove(id){return DB.tx(['tables','auditLogs'],async ctx=>{const t=await ctx.get('tables',id);if(t.status==='occupied')throw new UserError('이용 중인 테이블은 삭제할 수 없습니다.');t.deletedAt=Date.now();await ctx.put('tables',touch(t));await audit(ctx,'TABLE','테이블 삭제: '+t.number,id)})},
+  async remove(id){return DB.tx(['tables','auditLogs'],async ctx=>{const t=await ctx.get('tables',id);if(t.status==='occupied')throw new UserError('이용 중인 테이블은 삭제할 수 없어요.');t.deletedAt=Date.now();await ctx.put('tables',touch(t));await audit(ctx,'TABLE','테이블 삭제: '+t.number,id)})},
   /* The same order records move; nothing is copied. */
   async move(fromId,toId){return DB.tx(['tables','orders','auditLogs'],async ctx=>{
-    const a=await ctx.get('tables',fromId),b=await ctx.get('tables',toId);if(!a||!b)throw new UserError('테이블을 찾을 수 없습니다.');
-    if(a.status!=='occupied')throw new UserError('이용 중인 테이블만 이동할 수 있습니다.');if(b.status!=='empty')throw new UserError('비어 있는 테이블로만 이동할 수 있습니다.');
+    const a=await ctx.get('tables',fromId),b=await ctx.get('tables',toId);if(!a||!b)throw new UserError('테이블을 찾을 수 없어요.');
+    if(a.status!=='occupied')throw new UserError('이용 중인 테이블만 이동할 수 있어요.');if(b.status!=='empty')throw new UserError('비어 있는 테이블로만 이동할 수 있어요.');
     for(const id of a.activeOrderIds){const o=await ctx.get('orders',id);o.tableId=toId;await ctx.put('orders',touch(o))}
     b.activeOrderIds=a.activeOrderIds;b.status='occupied';b.seatedAt=a.seatedAt;a.activeOrderIds=[];a.status='empty';a.seatedAt=null;
     await ctx.put('tables',touch(a));await ctx.put('tables',touch(b));await audit(ctx,'TABLE',`테이블 이동: ${a.number} → ${b.number}`,toId)})},
   async endUse(id){return DB.tx(['tables','orders','auditLogs'],async ctx=>{const t=await ctx.get('tables',id);
-    for(const oid of t.activeOrderIds||[]){const o=await ctx.get('orders',oid);if(o&&o.paymentStatus==='unpaid')throw new UserError('미결제 주문이 있어 이용을 끝낼 수 없습니다. 먼저 결제하거나 취소하세요.')}
+    for(const oid of t.activeOrderIds||[]){const o=await ctx.get('orders',oid);if(o&&o.paymentStatus==='unpaid')throw new UserError('미결제 주문이 있어 이용을 끝낼 수 없어요. 먼저 결제하거나 취소하세요.')}
     t.status='cleaning';t.activeOrderIds=[];t.seatedAt=null;await ctx.put('tables',touch(t));await audit(ctx,'TABLE','이용 종료: '+t.number,id)})},
   async cleaned(id){return DB.tx(['tables','auditLogs'],async ctx=>{const t=await ctx.get('tables',id);if(t.status!=='cleaning')return;t.status='empty';await ctx.put('tables',touch(t));await audit(ctx,'TABLE','정리 완료: '+t.number,id)})}
 };
@@ -921,7 +922,7 @@ const PeopleService = {
   async removeCustomer(id){return DB.tx(['customers','auditLogs'],async ctx=>{const c=await ctx.get('customers',id);c.deletedAt=Date.now();await ctx.put('customers',touch(c));await audit(ctx,'CUSTOMER','고객 비활성화',id)})},
   async saveEmployee(d){const name=V.text(d.name,'이름',30);return DB.tx(['employees','auditLogs'],async ctx=>{
     let e=d.id?await ctx.get('employees',d.id):null;const all=await ctx.getAll('employees');
-    if(e&&e.role==='admin'&&(d.role!=='admin'||!d.active)&&!all.some(x=>x.id!==e.id&&x.role==='admin'&&x.active&&!x.deletedAt))throw new UserError('활성 관리자가 최소 한 명은 필요합니다.');
+    if(e&&e.role==='admin'&&(d.role!=='admin'||!d.active)&&!all.some(x=>x.id!==e.id&&x.role==='admin'&&x.active&&!x.deletedAt))throw new UserError('활성 관리자가 최소 한 명은 필요해요.');
     if(e){Object.assign(e,{name,role:d.role,active:d.active,onDuty:d.onDuty});touch(e)}else e=rec({name,role:d.role,active:d.active!==false,onDuty:!!d.onDuty});
     await ctx.put('employees',e);await audit(ctx,'EMPLOYEE','직원 저장: '+name,e.id);return e})}
 };
@@ -1024,7 +1025,7 @@ const Sheet={
   repaint(){const s=this.top();if(s)this.paint(s)},
   /* Returns false when an unsaved-edit guard kept it open. */
   async close(force){const s=this.top();if(!s)return true;
-    if(!force&&s.dirty&&s.guard!==false){const ok=await Dialog.confirm({title:'저장하지 않고 닫을까요?',text:'입력한 내용이 사라집니다.',ok:'닫기',cancel:'계속 편집',danger:true});if(!ok)return false;if(this.top()!==s)return true}
+    if(!force&&s.dirty&&s.guard!==false){const ok=await Dialog.confirm({title:'저장하지 않고 닫을까요?',text:'입력한 내용이 사라져요.',ok:'닫기',cancel:'계속 편집',danger:true});if(!ok)return false;if(this.top()!==s)return true}
     this.stack.pop();s.el.classList.remove('on');s.scrim.classList.remove('on');
     const rm=()=>{s.el.remove();s.scrim.remove()};setTimeout(rm,300);
     const n=this.top();if(n){n.el.inert=false}else document.getElementById('app').inert=false;
@@ -1055,7 +1056,7 @@ const Form={
       if(f.type==='switch'){out[f.name]=el.checked;continue}
       const raw=el.value.trim();let msg='';
       if(f.required&&!raw)msg=f.label+'을(를) 입력하세요.';
-      else if(raw&&f.type==='num'){if(Number.isNaN(U.parseInt(raw)))msg='0 이상의 정수만 입력할 수 있습니다.'}
+      else if(raw&&f.type==='num'){if(Number.isNaN(U.parseInt(raw)))msg='0 이상의 정수만 입력할 수 있어요.'}
       else if(raw&&f.type==='pct'){if(Number.isNaN(U.parsePct(raw)))msg='숫자로 입력하세요. 예: 10';}
       const box=form.querySelector(`[data-f="${f.name}"]`);if(box){box.classList.toggle('invalid',!!msg);const e=box.querySelector('.err-msg');if(e)e.textContent=msg}
       if(msg){if(ok)el.focus();ok=false}out[f.name]=raw}
@@ -1164,7 +1165,7 @@ const Cart={
   },
   /* What the shelf can still give, considering what's already in this cart. */
   room(line,extra){if(!line.trackStock||App.settings().stockPolicy!=='block')return true;const v=Data.get('productVariants',line.variantId);if(!v)return false;const used=this.lines.filter(l=>l.variantId===line.variantId).reduce((a,l)=>a+l.quantity*l.stockUse,0);return used+extra*line.stockUse<=v.stock},
-  add(line,qty=1){const ex=this.lines.find(l=>l.key===line.key);if(!this.room(line,qty)){Toast.err(`재고가 부족합니다: ${line.name}`);return false}if(ex)ex.quantity+=qty;else{line.quantity=qty;this.lines.push(line)}this.changed();return true},
+  add(line,qty=1){const ex=this.lines.find(l=>l.key===line.key);if(!this.room(line,qty)){Toast.err(`재고가 부족해요: ${line.name}`);return false}if(ex)ex.quantity+=qty;else{line.quantity=qty;this.lines.push(line)}this.changed();return true},
   changed(){try{localStorage.setItem(C.LS_CART,JSON.stringify(this.snapshot()))}catch(e){}
     document.querySelectorAll('[data-region="cart"]').forEach(r=>r.innerHTML=ser(Screens.pos.cart()));
     const b=document.querySelector('[data-region="cartbar"]');if(b)b.innerHTML=ser(Screens.pos.cartbar());
@@ -1174,7 +1175,7 @@ Screens.pos={
   title:'판매',
   actions:()=>html`<button class="iconbtn" aria-label="상품 관리" ${UI.a('go',{to:'products'})}>${ico('tag')}</button>`,
   render(){const st=App.st('pos');const s=App.settings();const cats=Data.active('categories').sort((a,b)=>a.sort-b.sort);const types=Object.entries(C.ORDER_TYPES).filter(([k])=>k!=='table'||s.tablesEnabled);const sess=SessionService.current();
-    return html`<div class="screen">${sess?'':html`<div class="banner info">${ico('info','s')}<span>영업 시작 전 판매는 시재 정산에 포함되지 않습니다.</span><button class="btn sm soft" ${UI.a('session.open')}>영업 시작</button></div>`}
+    return html`<div class="screen">${sess?'':html`<div class="banner info">${ico('info','s')}<span>영업 시작 전 판매는 시재 정산에 포함되지 않아요.</span><button class="btn sm soft" ${UI.a('session.open')}>영업 시작</button></div>`}
     <div class="pos"><div><div class="toolbar">${UI.search('상품명, SKU, 바코드 검색','pos:q',st.q)}
       <div data-region="pos-types">${UI.seg('pos.type',Cart.orderType,types)}</div>
       ${Cart.orderType==='table'?html`<div data-region="pos-tbl">${this.tableSel()}</div>`:''}
@@ -1182,16 +1183,16 @@ Screens.pos={
       <div data-region="pos-list">${this.list()}</div>
       <div class="cartbar" data-region="cartbar">${this.cartbar()}</div></div>
     <aside class="pos-side" aria-label="장바구니"><div data-region="cart">${this.cart()}</div></aside></div></div>`},
-  tableSel(){const ts=Data.active('tables').filter(t=>t.status==='empty'||t.status==='occupied').sort((a,b)=>a.number.localeCompare(b.number,'ko',{numeric:true}));if(!ts.length)return html`<div class="banner warn">사용할 수 있는 테이블이 없습니다.<button class="btn sm" ${UI.a('go',{to:'tables'})}>테이블 관리</button></div>`;
+  tableSel(){const ts=Data.active('tables').filter(t=>t.status==='empty'||t.status==='occupied').sort((a,b)=>a.number.localeCompare(b.number,'ko',{numeric:true}));if(!ts.length)return html`<div class="banner warn">사용할 수 있는 테이블이 없어요.<button class="btn sm" ${UI.a('go',{to:'tables'})}>테이블 관리</button></div>`;
     return html`<select class="input" aria-label="테이블 선택" data-change="pos.table"><option value="">테이블 선택</option>${ts.map(t=>html`<option value="${t.id}" ${t.id===Cart.tableId?new Safe('selected'):''}>${t.number}번 ${t.name} (${C.TABLE[t.status]})</option>`)}</select>`},
   filtered(){const st=App.st('pos'),q=(st.q||'').trim().toLowerCase(),c=st.cat||'all';return Data.active('products').filter(p=>p.active&&(c==='all'||(c==='none'?!p.categoryId:p.categoryId===c))&&(!q||p.name.toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q)||(p.barcode||'').includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'ko'))},
   list(){const items=this.filtered();const s=App.settings();
-    if(!items.length){const none=!Data.active('products').length;return none?UI.empty('tag','판매할 상품이 없습니다','상품을 등록하면 여기에 표시됩니다.',html`<button class="btn primary" ${UI.a('product.new')}>상품 등록</button>`):UI.empty('search','찾는 상품이 없습니다','검색어나 카테고리를 바꿔 보세요.')}
+    if(!items.length){const none=!Data.active('products').length;return none?UI.empty('tag','판매할 상품이 없어요','상품을 등록하면 여기에 표시돼요.',html`<button class="btn primary" ${UI.a('product.new')}>상품 등록</button>`):UI.empty('search','찾는 상품이 없어요','검색어나 카테고리를 바꿔 보세요.')}
     return html`<div class="pgrid ${s.posView==='list'?'plist':''}">${items.map(p=>{const stock=p.trackStock?CatalogService.stockOf(p.id):null,out=p.trackStock&&stock<=0,block=out&&s.stockPolicy==='block',n=Cart.qtyOf(p.id);
       return html`<button type="button" class="pcard" ${UI.a('pos.add',{id:p.id})} ${ab('aria-disabled',block)}><div class="emo">${p.image?new Safe(`<img alt="" src="${esc(p.image)}">`):(p.icon||'')}</div><div class="n">${p.name}</div>${n?html`<span class="inc" aria-label="장바구니 ${n}개">${n}</span>`:''}<div class="p"><span class="amt">${won(p.price)}</span>${p.trackStock?(out?html`<span class="badge err">품절</span>`:CatalogService.isLow(p)?html`<span class="badge warn">${stock}개</span>`:html`<span class="xs muted num">${stock}</span>`):''}</div></button>`})}</div>`},
   cartbar(){const n=Cart.count();if(!n)return'';return html`<button class="btn primary lg" ${UI.a('cart.open')}><span>장바구니 ${n}개</span><span class="amt">${won(Cart.totals().grandTotal)}</span></button>`},
   cart(){const n=Cart.count();const s=App.settings();
-    if(!n)return html`<div class="b" style="font-size:17px">장바구니</div><div class="cart-empty">${ico('pos')}<div style="margin-top:6px">상품을 누르면 여기에 담깁니다.</div></div>`;
+    if(!n)return html`<div class="b" style="font-size:17px">장바구니</div><div class="cart-empty">${ico('pos')}<div style="margin-top:6px">상품을 누르면 여기에 담겨요.</div></div>`;
     const t=Cart.totals();const ct=Cart.tableId&&Data.get('tables',Cart.tableId);const needTable=Cart.orderType==='table'&&!Cart.tableId;
     const unpaid=ct?(ct.activeOrderIds||[]).map(i=>Data.get('orders',i)).find(o=>o&&o.paymentStatus==='unpaid'):null;
     return html`<div class="row between"><div class="b" style="font-size:17px">장바구니 <span class="muted num">${n}</span></div><button class="linkbtn d" ${UI.a('cart.clear')}>비우기</button></div>
@@ -1216,21 +1217,21 @@ Object.assign(Actions,{
   'pos.table':(d,el)=>{Cart.tableId=el.value||null;Cart.changed()},
   'pos.add':d=>{const p=Data.get('products',d.id);if(!p)return;if(p.optionGroups&&p.optionGroups.length)return OptionSheet.open(p);if(Cart.add(Cart.build(p,[])))Haptic()},
   'cart.open':()=>{Sheet.open({key:'cart',title:'주문 확인',guard:false,body:html`<div data-region="cart">${Screens.pos.cart()}</div>`})},
-  'cart.qty':d=>{const l=Cart.lines.find(x=>x.key===d.k);if(!l)return;const dl=Number(d.d);if(dl>0&&!Cart.room(l,1)){Toast.err('재고가 부족합니다.');return}l.quantity+=dl;if(l.quantity<=0){const prev=Cart.snapshot();Cart.lines=Cart.lines.filter(x=>x!==l);Toast.show(l.name+' 삭제','',()=>Cart.restore(prev))}Cart.changed();Cart.autoclose()},
-  'cart.rm':d=>{const prev=Cart.snapshot();Cart.lines=Cart.lines.filter(x=>x.key!==d.k);Cart.changed();Toast.show('상품을 삭제했습니다','',()=>Cart.restore(prev));Cart.autoclose()},
-  'cart.clear':()=>{const prev=Cart.snapshot();Cart.reset();Toast.show('장바구니를 비웠습니다','',()=>Cart.restore(prev));Cart.autoclose()},
-  'cart.opt':d=>{const l=Cart.lines.find(x=>x.key===d.k);const p=l&&Data.get('products',l.productId);if(!p){Toast.err('상품 정보를 찾을 수 없습니다.');return}OptionSheet.open(p,l)},
-  'cart.line':d=>{const l=Cart.lines.find(x=>x.key===d.k);if(!l)return;const dv=l.lineDiscount;Form.open({title:l.name,fields:[{name:'kind',label:'할인 방식',type:'select',options:[['amt','금액(원)'],['pct','비율(%)']]},{name:'value',label:'할인 값',type:'pct',ph:'0',hint:'금액 방식은 정수로 입력합니다.'},{name:'memo',label:'상품 메모',max:60,ph:'예: 얼음 적게'}],values:{kind:dv?dv.type:'amt',value:dv?(dv.type==='pct'?dv.value/100:dv.value):'',memo:l.memo},submit:'적용',onSubmit(v){l.memo=v.memo;l.lineDiscount=Discount.parse(v.kind,v.value,l.unitPrice*l.quantity);Cart.changed()}})},
-  'cart.discount':()=>{const dv=Cart.orderDiscount;Form.open({title:'주문 전체 할인',fields:[{name:'kind',label:'할인 방식',type:'select',options:[['amt','금액(원)'],['pct','비율(%)']]},{name:'value',label:'할인 값',type:'pct',ph:'0',hint:'비워 두고 적용하면 할인을 없앱니다.'}],values:{kind:dv?dv.type:'amt',value:dv?(dv.type==='pct'?dv.value/100:dv.value):''},submit:'적용',onSubmit(v){Cart.orderDiscount=Discount.parse(v.kind,v.value,Cart.totals().subtotal);Cart.changed()}})},
+  'cart.qty':d=>{const l=Cart.lines.find(x=>x.key===d.k);if(!l)return;const dl=Number(d.d);if(dl>0&&!Cart.room(l,1)){Toast.err('재고가 부족해요.');return}l.quantity+=dl;if(l.quantity<=0){const prev=Cart.snapshot();Cart.lines=Cart.lines.filter(x=>x!==l);Toast.show(l.name+' 삭제','',()=>Cart.restore(prev))}Cart.changed();Cart.autoclose()},
+  'cart.rm':d=>{const prev=Cart.snapshot();Cart.lines=Cart.lines.filter(x=>x.key!==d.k);Cart.changed();Toast.show('상품을 삭제했어요','',()=>Cart.restore(prev));Cart.autoclose()},
+  'cart.clear':()=>{const prev=Cart.snapshot();Cart.reset();Toast.show('장바구니를 비웠어요','',()=>Cart.restore(prev));Cart.autoclose()},
+  'cart.opt':d=>{const l=Cart.lines.find(x=>x.key===d.k);const p=l&&Data.get('products',l.productId);if(!p){Toast.err('상품 정보를 찾을 수 없어요.');return}OptionSheet.open(p,l)},
+  'cart.line':d=>{const l=Cart.lines.find(x=>x.key===d.k);if(!l)return;const dv=l.lineDiscount;Form.open({title:l.name,fields:[{name:'kind',label:'할인 방식',type:'select',options:[['amt','금액(원)'],['pct','비율(%)']]},{name:'value',label:'할인 값',type:'pct',ph:'0',hint:'금액 방식은 정수로 입력해요.'},{name:'memo',label:'상품 메모',max:60,ph:'예: 얼음 적게'}],values:{kind:dv?dv.type:'amt',value:dv?(dv.type==='pct'?dv.value/100:dv.value):'',memo:l.memo},submit:'적용',onSubmit(v){l.memo=v.memo;l.lineDiscount=Discount.parse(v.kind,v.value,l.unitPrice*l.quantity);Cart.changed()}})},
+  'cart.discount':()=>{const dv=Cart.orderDiscount;Form.open({title:'주문 전체 할인',fields:[{name:'kind',label:'할인 방식',type:'select',options:[['amt','금액(원)'],['pct','비율(%)']]},{name:'value',label:'할인 값',type:'pct',ph:'0',hint:'비워 두고 적용하면 할인을 없애요.'}],values:{kind:dv?dv.type:'amt',value:dv?(dv.type==='pct'?dv.value/100:dv.value):''},submit:'적용',onSubmit(v){Cart.orderDiscount=Discount.parse(v.kind,v.value,Cart.totals().subtotal);Cart.changed()}})},
   'cart.memo':()=>Form.open({title:'주문 메모',fields:[{name:'memo',label:'메모',type:'textarea',max:200}],values:{memo:Cart.memo},submit:'적용',onSubmit(v){Cart.memo=v.memo;Cart.changed()}}),
   'cart.pay':()=>{if(!Cart.lines.length)return;PaySheet.open({})},
   'cart.tab':async()=>{const t=Data.get('tables',Cart.tableId);const unpaid=(t.activeOrderIds||[]).map(i=>Data.get('orders',i)).find(o=>o&&o.paymentStatus==='unpaid');const id=App.pending('tab');
     const go=async force=>unpaid?OrderService.addItems(unpaid.id,id,Cart.lines,force):OrderService.place({checkoutId:id,lines:Cart.lines,orderDiscount:Cart.orderDiscount,orderType:'table',tableId:Cart.tableId,customerId:Cart.customerId,memo:Cart.memo,payments:null,force});
-    await PaySheet.withStock(go);App.clearPending('tab');Cart.reset();await Sheet.closeAll(true);Toast.ok('주문을 넣었습니다')}
+    await PaySheet.withStock(go);App.clearPending('tab');Cart.reset();await Sheet.closeAll(true);Toast.ok('주문을 넣었어요')}
 });
 Cart.autoclose=function(){if(!this.lines.length){const s=Sheet.top();if(s&&s.key==='cart')Sheet.close(true)}};
 const Haptic=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
-const Discount={parse(kind,value,base){if(value===''||value==null)return null;if(kind==='pct'){const b=U.parsePct(value);if(Number.isNaN(b)||b>10000)throw new UserError('할인율은 0~100 사이로 입력하세요.');return b?{type:'pct',value:b}:null}const n=U.parseInt(value);if(Number.isNaN(n))throw new UserError('할인 금액은 정수로 입력하세요.');if(n>base)throw new UserError('할인 금액이 대상 금액보다 큽니다.');return n?{type:'amt',value:n}:null}};
+const Discount={parse(kind,value,base){if(value===''||value==null)return null;if(kind==='pct'){const b=U.parsePct(value);if(Number.isNaN(b)||b>10000)throw new UserError('할인율은 0~100 사이로 입력하세요.');return b?{type:'pct',value:b}:null}const n=U.parseInt(value);if(Number.isNaN(n))throw new UserError('할인 금액은 정수로 입력하세요.');if(n>base)throw new UserError('할인 금액이 대상 금액보다 커요.');return n?{type:'amt',value:n}:null}};
 const OptionSheet={
   open(p,editing){const sel={};(p.optionGroups||[]).forEach(g=>{sel[g.id]=editing?editing.options.filter(o=>o.groupId===g.id).map(o=>o.choiceId):(g.required&&!g.multi?[g.choices[0].id]:[])});
     Sheet.open({key:'opt',title:p.name,guard:false,state:{p,sel,editing,qty:editing?editing.quantity:1},body:OptionSheet.body,foot:OptionSheet.foot})},
@@ -1269,7 +1270,7 @@ const PaySheet={
     ${st.method==='cash'?html`<div class="row wrap" style="gap:6px"><button class="btn sm grow" ${UI.a('pay.q',{v:'exact'})}>금액 그대로</button><button class="btn sm grow" ${UI.a('pay.q',{v:10000})}>+1만</button><button class="btn sm grow" ${UI.a('pay.q',{v:50000})}>+5만</button></div>
       <div class="keypad" aria-label="받은 금액 숫자 패드">${['1','2','3','4','5','6','7','8','9','00','0','del'].map(k=>html`<button type="button" ${UI.a('pay.k',{k})} aria-label="${k==='del'?'지우기':k}">${k==='del'?ico('back'):k}</button>`)}</div>`:''}
     ${st.method==='split'?html`<div class="grid2">${Object.entries(C.METHODS).map(([k,l])=>html`<div class="field"><label>${l}</label><input class="input num" inputmode="numeric" autocomplete="off" data-bind="split.${k}" data-testid="split-${k}" value="${st.split[k]}" placeholder="0"></div>`)}</div>`:''}
-    ${st.method!=='cash'?html`<div class="banner info">${ico('info','s')}<span>실제 승인이나 출금은 일어나지 않습니다. 외부 단말기에서 결제한 사실만 기록합니다.</span></div>`:''}
+    ${st.method!=='cash'?html`<div class="banner info">${ico('info','s')}<span>실제 승인이나 출금은 일어나지 않아요. 외부 단말기에서 결제한 사실만 기록해요.</span></div>`:''}
     <div data-pay-live>${PaySheet.liveHtml(s)}</div>
     ${cust.length?html`<div class="field"><label>고객 (포인트 적립)</label><select class="input" data-bind="customerId" data-change="pay.cust"><option value="">선택 안 함</option>${cust.map(x=>html`<option value="${x.id}" ${x.id===st.customerId?new Safe('selected'):''}>${x.name} (${x.points.toLocaleString('ko-KR')}P)</option>`)}</select></div>`:''}
     ${c&&c.points>0?html`<div class="field"><label>포인트 사용 (보유 ${c.points.toLocaleString('ko-KR')}P)</label><input class="input num" inputmode="numeric" data-change="pay.pts" value="${st.points}" placeholder="0"></div>`:''}
@@ -1281,7 +1282,7 @@ const PaySheet={
     return{ok:true,pays:[{method:st.method,amount:total}]}},
   foot(s){const st=s.state,v=PaySheet.validity(st),t=PaySheet.total(st);return html`<button class="btn primary lg block" ${UI.a('pay.ok')} ${v.ok?'':new Safe('disabled')} data-testid="pay-ok">${won(t.grandTotal)} 결제 기록</button>`},
   /* A policy of "warn" asks once, then retries with the same idempotency key. */
-  async withStock(go){try{return await go(false)}catch(e){if(e.code==='STOCK_WARN'){const ok=await Dialog.confirm({title:'재고가 부족합니다',text:`${e.detail.name}: 남은 ${e.detail.stock}개, 필요 ${e.detail.need}개. 그래도 판매할까요?`,ok:'판매 진행',danger:true});if(!ok)throw new UserError('판매를 취소했습니다.');return go(true)}throw e}}
+  async withStock(go){try{return await go(false)}catch(e){if(e.code==='STOCK_WARN'){const ok=await Dialog.confirm({title:'재고가 부족해요',text:`${e.detail.name}: 남은 ${e.detail.stock}개, 필요 ${e.detail.need}개. 그래도 판매할까요?`,ok:'판매 진행',danger:true});if(!ok)throw new UserError('판매를 취소했어요.');return go(true)}throw e}}
 };
 Object.assign(Actions,{
   'pay.m':d=>{const s=Sheet.top();s.state.method=d.v;Sheet.paint(s)},
@@ -1306,10 +1307,10 @@ const Receipt={
     <div class="tape-row total"><span>합계</span><span class="amt">${won(o.grandTotal)}</span></div>
     <div class="dash"></div>${pays.map(p=>html`<div class="tape-row"><span>${C.METHODS[p.method]}</span><span class="amt">${won(p.amount)}</span></div>${p.metadata&&p.metadata.received!=null?html`<div class="tape-row"><span>받은 금액</span><span class="amt">${won(p.metadata.received)}</span></div><div class="tape-row"><span>거스름돈</span><span class="amt">${won(p.metadata.change)}</span></div>`:''}`)}
     ${o.refundedTotal?html`<div class="tape-row"><span>환불</span><span class="amt">-${won(o.refundedTotal)}</span></div>`:''}
-    <div class="dash"></div><div class="xs muted" style="text-align:center">${s.receiptNote||''}<br>이 영수증은 매장 기록용이며 세금계산서나 신용카드 매출전표가 아닙니다.</div></div></div>`},
+    <div class="dash"></div><div class="xs muted" style="text-align:center">${s.receiptNote||''}<br>이 영수증은 매장 기록용이며 세금계산서나 신용카드 매출전표가 아니에요.</div></div></div>`},
   open(id,change){const o=Data.get('orders',id);if(!o)return;Sheet.open({key:'receipt',title:change!=null&&change>0?'결제 기록 완료':'영수증',guard:false,body:html`${change>0?html`<div class="banner info" style="justify-content:space-between;font-size:15px"><span>거스름돈</span><b class="amt" data-testid="receipt-change">${won(change)}</b></div>`:''}${Receipt.body(o)}`,foot:html`<button class="btn" ${UI.a('receipt.print',{id})}>${ico('print','s')}인쇄</button><button class="btn primary" ${UI.a('sheet.close')}>닫기</button>`})}
 };
-Actions['receipt.print']=d=>{const o=Data.get('orders',d.id);let box=document.querySelector('.receipt-print');if(!box){box=document.createElement('div');box.className='receipt-print';document.body.append(box)}box.innerHTML=Receipt.body(o).s;try{window.print()}catch(e){Toast.err('이 환경에서는 인쇄할 수 없습니다.')}};
+Actions['receipt.print']=d=>{const o=Data.get('orders',d.id);let box=document.querySelector('.receipt-print');if(!box){box=document.createElement('div');box.className='receipt-print';document.body.append(box)}box.innerHTML=Receipt.body(o).s;try{window.print()}catch(e){Toast.err('이 환경에서는 인쇄할 수 없어요.')}};
 
 /* Orders */
 const payBadge=o=>badge(o.paymentStatus,C.PAY[o.paymentStatus]),fulBadge=o=>badge(o.fulfillmentStatus,C.FUL[o.fulfillmentStatus]);
@@ -1322,10 +1323,10 @@ Screens.orders={
       ${UI.chips('orders.f',st.f||'active',[['active','처리 중'],['all','전체'],...Object.entries(C.FUL),['unpaid','미결제']])}
       ${UI.chips('orders.p',st.p||'all',[['all','전체 기간'],['today','오늘'],['7d','최근 7일'],['30d','최근 30일']])}</div>
       <div data-region="orders-list">${this.list()}</div></div>
-      <div class="md-detail" data-region="order-detail">${cur?orderDetail(cur):html`<div class="group">${UI.empty('receipt','주문을 선택하세요','왼쪽 목록에서 주문을 누르면 상세가 표시됩니다.')}</div>`}</div></div></div>`},
+      <div class="md-detail" data-region="order-detail">${cur?orderDetail(cur):html`<div class="group">${UI.empty('receipt','주문을 선택하세요','왼쪽 목록에서 주문을 누르면 상세가 표시돼요.')}</div>`}</div></div></div>`},
   filtered(){const st=App.st('orders'),f=st.f||'active',q=(st.q||'').trim().toLowerCase(),p=st.p||'all';let[a,b]=p==='all'?['0','9']:Analytics.range(p);
     return Data.desc('orders').filter(o=>{const k=Analytics.bizKey(o.createdAt);if(k<a||k>b)return false;if(f==='active'&&!['received','preparing','ready'].includes(o.fulfillmentStatus))return false;if(f==='unpaid'&&o.paymentStatus!=='unpaid')return false;if(C.FUL[f]&&o.fulfillmentStatus!==f)return false;return !q||o.orderNumber.toLowerCase().includes(q)||o.items.some(i=>i.productNameSnapshot.toLowerCase().includes(q))})},
-  list(){const st=App.st('orders');const items=this.filtered(),lim=st.limit||30;if(!items.length)return html`<div class="group">${Data.list('orders').length?UI.empty('search','조건에 맞는 주문이 없습니다','필터를 바꿔 보세요.'):UI.empty('receipt','아직 주문이 없습니다','판매 화면에서 첫 주문을 만들어 보세요.',html`<button class="btn primary" ${UI.a('go',{to:'pos'})}>새 주문</button>`)}</div>`;return html`<div class="group">${items.slice(0,lim).map(orderRow)}${UI.more('orders.more',lim,items.length)}</div>`}
+  list(){const st=App.st('orders');const items=this.filtered(),lim=st.limit||30;if(!items.length)return html`<div class="group">${Data.list('orders').length?UI.empty('search','조건에 맞는 주문이 없어요','필터를 바꿔 보세요.'):UI.empty('receipt','아직 주문이 없어요','판매 화면에서 첫 주문을 만들어 보세요.',html`<button class="btn primary" ${UI.a('go',{to:'pos'})}>새 주문</button>`)}</div>`;return html`<div class="group">${items.slice(0,lim).map(orderRow)}${UI.more('orders.more',lim,items.length)}</div>`}
 };
 function orderDetail(o){
   const pays=Data.list('payments').filter(p=>p.orderId===o.id),refs=Data.list('refunds').filter(r=>r.orderId===o.id).sort((a,b)=>a.createdAt-b.createdAt);const c=o.customerId&&Data.get('customers',o.customerId);const t=o.tableId&&Data.get('tables',o.tableId);
@@ -1345,16 +1346,16 @@ function orderDetail(o){
   ${pays.length?UI.sec('결제 수단','',html`<div class="group">${pays.map(p=>html`<div class="li"><span class="grow t">${C.METHODS[p.method]}</span><span class="amt">${won(p.amount)}</span></div>`)}</div>`):''}
   ${refs.length?UI.sec('환불 이력','',html`<div class="group">${refs.map(r=>html`<div class="li"><div class="grow"><div class="t">${r.kind==='amount'?'금액 환불':r.refundedItems.map(i=>i.name+' '+i.qty+'개').join(', ')}</div><div class="s">${U.dt(r.createdAt)}, ${r.paymentAllocations.map(a=>C.METHODS[a.method]).join('+')}${r.reason?`, ${r.reason}`:''}</div></div><span class="amt danger-t">-${won(r.totalAmount)}</span></div>`)}</div>`):''}
   ${UI.sec('상태 변경 이력','',html`<div class="group" style="padding:6px 14px"><div class="timeline">${[...o.statusHistory].reverse().map(h=>html`<div class="ev"><span class="grow">${C.FUL[h.status]}</span><span class="small muted">${U.dt(h.at)} ${h.by||''}</span></div>`)}</div></div>`)}</div>`}
-Screens.order={title:'주문 상세',render(p){const o=Data.get('orders',p.id);return html`<div class="screen">${o?orderDetail(o):UI.empty('alert','주문을 찾을 수 없습니다','목록으로 돌아가 다시 선택하세요.')}</div>`}};
+Screens.order={title:'주문 상세',render(p){const o=Data.get('orders',p.id);return html`<div class="screen">${o?orderDetail(o):UI.empty('alert','주문을 찾을 수 없어요','목록으로 돌아가 다시 선택하세요.')}</div>`}};
 Object.assign(Actions,{
   'orders.f':d=>{const s=App.st('orders');s.f=d.v;s.limit=undefined;App.rerender()},
   'orders.p':d=>{const s=App.st('orders');s.p=d.v;s.limit=undefined;App.rerender()},
   'orders.more':()=>{const s=App.st('orders');s.limit=(s.limit||30)+30;App.regionList('orders')},
   'order.open':async d=>{await Sheet.closeAll(true);if(Nav.cur.name==='orders'&&App.desk()){App.st('orders').sel=d.id;const r=document.querySelector('[data-region="order-detail"]');r.innerHTML=orderDetail(Data.get('orders',d.id)).s}else Nav.push('order',{id:d.id})},
-  'order.status':d=>OrderService.setStatus(d.id,d.s).then(()=>Toast.ok(C.FUL[d.s]+' 상태로 변경했습니다')),
+  'order.status':d=>OrderService.setStatus(d.id,d.s).then(()=>Toast.ok(C.FUL[d.s]+' 상태로 변경했어요')),
   'order.pay':d=>PaySheet.open({order:Data.get('orders',d.id)}),
   'order.receipt':d=>Receipt.open(d.id),
-  'order.cancel':async d=>{const ok=await Dialog.confirm({title:'주문을 취소할까요?',text:'미결제 주문을 취소하고, 차감한 재고를 되돌립니다.',ok:'주문 취소',cancel:'돌아가기',danger:true});if(ok){await OrderService.cancelUnpaid(d.id,'사용자 취소');Toast.ok('주문을 취소했습니다')}},
+  'order.cancel':async d=>{const ok=await Dialog.confirm({title:'주문을 취소할까요?',text:'미결제 주문을 취소하고, 차감한 재고를 되돌려요.',ok:'주문 취소',cancel:'돌아가기',danger:true});if(ok){await OrderService.cancelUnpaid(d.id,'사용자 취소');Toast.ok('주문을 취소했어요')}},
   'order.refund':d=>{if(!App.can('refund'))return App.deny();RefundSheet.open(d.id,!!d.cancel)}
 });
 const RefundSheet={
@@ -1365,12 +1366,12 @@ const RefundSheet={
   remain(o){return RefundService.methodRemain(o,Data.list('payments'),Data.list('refunds'))},
   allocs(st,o,total){const remain=this.remain(o);const keys=Object.keys(remain).filter(k=>remain[k]>0);if(st.alloc&&st.allocTotal===total)return st.alloc;const d=RefundService.defaultAlloc(remain,total);st.alloc=Object.fromEntries(keys.map(k=>[k,String((d.find(a=>a.method===k)||{amount:0}).amount)]));st.allocTotal=total;return st.alloc},
   summary(s){const st=s.state,o=Data.get('orders',st.id),p=this.pv(st,o);if(!p)return html`<div class="muted small">환불할 ${st.mode==='amount'?'금액':'수량'}을 입력하세요.</div>`;if(p.err)return html`<div class="banner err">${p.err}</div>`;const remain=this.remain(o),keys=Object.keys(remain).filter(k=>remain[k]>0);const alloc=this.allocs(st,o,p.total);const sum=Object.values(alloc).reduce((a,v)=>a+(U.parseInt(v)||0),0);
-    return html`<div class="tape-row total"><span>환불 금액</span><span class="amt" data-testid="refund-amount">${won(p.total)}</span></div><div class="xs muted">할인·포인트를 반영한 실결제액 기준입니다. 세금 ${won(p.rows.reduce((a,r)=>a+r.tax,0))} 포함.</div>
-    <div class="flabel" style="margin-top:10px">환불 수단</div>${keys.length>1?html`<div class="stack" style="gap:6px;margin-top:4px">${keys.map(k=>html`<div class="row"><span style="width:72px">${C.METHODS[k]}</span><input class="input num grow" inputmode="numeric" data-alloc="${k}" data-change="refund.alloc" value="${alloc[k]}"><span class="xs muted" style="white-space:nowrap">최대 ${won(remain[k])}</span></div>`)}${sum!==p.total?html`<div class="small danger-t">수단별 합계가 환불 금액과 ${won(Math.abs(sum-p.total))} 다릅니다.</div>`:''}</div>`:html`<div>${C.METHODS[keys[0]]||'없음'}</div>`}`},
+    return html`<div class="tape-row total"><span>환불 금액</span><span class="amt" data-testid="refund-amount">${won(p.total)}</span></div><div class="xs muted">할인·포인트를 반영한 실결제액 기준이에요. 세금 ${won(p.rows.reduce((a,r)=>a+r.tax,0))} 포함.</div>
+    <div class="flabel" style="margin-top:10px">환불 수단</div>${keys.length>1?html`<div class="stack" style="gap:6px;margin-top:4px">${keys.map(k=>html`<div class="row"><span style="width:72px">${C.METHODS[k]}</span><input class="input num grow" inputmode="numeric" data-alloc="${k}" data-change="refund.alloc" value="${alloc[k]}"><span class="xs muted" style="white-space:nowrap">최대 ${won(remain[k])}</span></div>`)}${sum!==p.total?html`<div class="small danger-t">수단별 합계가 환불 금액과 ${won(Math.abs(sum-p.total))} 달라요.</div>`:''}</div>`:html`<div>${C.METHODS[keys[0]]||'없음'}</div>`}`},
   body(s){const st=s.state,o=Data.get('orders',st.id);
     return html`<div class="stack-l"><div class="small muted">주문 ${o.orderNumber}, 환불 가능 ${won(o.paidTotal-o.refundedTotal)}</div>
     ${st.cancel?'':UI.seg('refund.mode',st.mode,[['item','상품·수량 환불'],['amount','금액 환불']])}
-    ${st.mode==='item'?html`<div class="stack">${o.items.map(l=>{const left=l.quantity-l.refundedQty,q=st.qty[l.lineId];return html`<div class="opted"><div class="row between"><div class="grow"><div class="b">${l.productNameSnapshot}</div><div class="small muted">판매 ${l.quantity}개, 실결제 ${won(l.payableAmount)}, 환불 가능 ${left}개</div></div>${left?UI.stepper('refund.q',{l:l.lineId},q,q<=0||st.cancel,q>=left||st.cancel):html`<span class="badge err">환불 완료</span>`}</div>${l.trackStock&&left?html`<label class="switch"><span class="small">재고 복구${q?` (${q*l.stockUsePerUnit}개)`:''}</span><input type="checkbox" data-bind="restock.${l.lineId}" ${st.restock[l.lineId]?new Safe('checked'):''}></label>`:''}</div>`})}${st.cancel?'':html`<button class="btn sm" ${UI.a('refund.all')}>남은 수량 전체 선택</button>`}</div>`:html`<div class="field"><label>환불 금액</label><input class="input num" inputmode="numeric" data-bind="amount" value="${st.amount}" placeholder="0"><div class="hint">상품 수량과 재고는 바뀌지 않습니다.</div></div>`}
+    ${st.mode==='item'?html`<div class="stack">${o.items.map(l=>{const left=l.quantity-l.refundedQty,q=st.qty[l.lineId];return html`<div class="opted"><div class="row between"><div class="grow"><div class="b">${l.productNameSnapshot}</div><div class="small muted">판매 ${l.quantity}개, 실결제 ${won(l.payableAmount)}, 환불 가능 ${left}개</div></div>${left?UI.stepper('refund.q',{l:l.lineId},q,q<=0||st.cancel,q>=left||st.cancel):html`<span class="badge err">환불 완료</span>`}</div>${l.trackStock&&left?html`<label class="switch"><span class="small">재고 복구${q?` (${q*l.stockUsePerUnit}개)`:''}</span><input type="checkbox" data-bind="restock.${l.lineId}" ${st.restock[l.lineId]?new Safe('checked'):''}></label>`:''}</div>`})}${st.cancel?'':html`<button class="btn sm" ${UI.a('refund.all')}>남은 수량 전체 선택</button>`}</div>`:html`<div class="field"><label>환불 금액</label><input class="input num" inputmode="numeric" data-bind="amount" value="${st.amount}" placeholder="0"><div class="hint">상품 수량과 재고는 바뀌지 않아요.</div></div>`}
     <div class="field"><label>환불 사유</label><input class="input" data-bind="reason" value="${st.reason}" maxlength="100" placeholder="예: 고객 변심"></div>
     <div data-live>${RefundSheet.summary(s)}</div></div>`},
   foot(s){const st=s.state,o=Data.get('orders',st.id),p=RefundSheet.pv(st,o);let ok=p&&!p.err;if(ok){const a=RefundSheet.allocs(st,o,p.total);ok=Object.values(a).reduce((x,v)=>x+(U.parseInt(v)||0),0)===p.total}return html`<button class="btn danger lg block" ${UI.a('refund.ok')} ${ok?'':new Safe('disabled')} data-testid="refund-ok">${p&&!p.err?won(p.total)+' 환불':'환불'}</button>`}
@@ -1381,11 +1382,11 @@ Object.assign(Actions,{
   'refund.all':()=>{const s=Sheet.top(),st=s.state,o=Data.get('orders',st.id);o.items.forEach(l=>st.qty[l.lineId]=l.quantity-l.refundedQty);st.alloc=null;s.dirty=true;Sheet.paint(s)},
   'refund.alloc':(d,el)=>{const s=Sheet.top();s.state.alloc[el.dataset.alloc]=el.value;RefundSheet.live(s)},
   'refund.ok':async()=>{const s=Sheet.top();if(!s||s.key!=='refund')return;const st=s.state,o=Data.get('orders',st.id),p=RefundSheet.pv(st,o);if(!p||p.err)return;
-    if(!await Dialog.confirm({title:won(p.total)+'을(를) 환불할까요?',text:'환불은 되돌릴 수 없습니다. 실제 카드 취소나 송금은 외부에서 별도로 진행해야 합니다.',ok:'환불',danger:true}))return;
+    if(!await Dialog.confirm({title:won(p.total)+'을(를) 환불할까요?',text:'환불은 되돌릴 수 없어요. 실제 카드 취소나 송금은 외부에서 별도로 진행해야 해요.',ok:'환불',danger:true}))return;
     const allocations=Object.entries(st.alloc).map(([method,v])=>({method,amount:U.parseInt(v)||0})).filter(a=>a.amount>0);
     const items=st.mode==='item'?Object.entries(st.qty).filter(([,q])=>q>0).map(([lineId,qty])=>({lineId,qty})):[];
     await RefundService.process({refundId:st.refundId,orderId:st.id,items,amount:st.mode==='amount'?U.parseInt(st.amount):null,allocations,reason:st.reason,restock:st.restock,cancelOrder:st.cancel});
-    App.clearPending('refund:'+st.id);s.dirty=false;await Sheet.close(true);Toast.ok(won(p.total)+' 환불했습니다')}
+    App.clearPending('refund:'+st.id);s.dirty=false;await Sheet.close(true);Toast.ok(won(p.total)+' 환불했어요')}
 });
 
 /* ===== Home ===== */
@@ -1413,11 +1414,11 @@ Screens.home={
       ${UI.kpi('주문 건수',s.count+'건')}${UI.kpi('평균 주문 금액',won(s.avg))}${UI.kpi('환불액',won(s.refund),'go',{to:'refunds'})}${UI.kpi('처리 중 주문',proc.length+'건','go',{to:'orders'})}
       ${UI.kpi('현금 매출',won(s.by.cash))}${UI.kpi('카드 기록 매출',won(s.by.card))}${UI.kpi('기타 결제 기록',won(s.other))}${UI.kpi('재고 부족 상품',low.length+'개','go',{to:'inventory'})}</div></section>
     <div class="charts sec">
-      ${trim?Chart.wrap('오늘의 매출 추이','시간대별 결제 기록 합계',Chart.bars(trim,won)):html`<div class="chart"><h3>오늘의 매출 추이</h3>${UI.empty('trend','오늘 결제 기록이 없습니다','첫 주문을 결제하면 시간대별로 표시됩니다.')}</div>`}
-      <div class="chart"><h3 style="margin-bottom:10px">인기 상품</h3>${top.length?Chart.hbar(top.map(t=>({label:t.n,v:t.q})),v=>v+'개'):UI.empty('tag','판매된 상품이 없습니다','오늘 많이 팔린 상품을 보여 줍니다.')}</div></div>
-    ${UI.sec('재고 위험',low.length?html`<button class="linkbtn" ${UI.a('go',{to:'inventory'})}>전체 보기</button>`:'',html`<div class="group">${low.length?low.slice(0,5).map(p=>{const q=CatalogService.stockOf(p.id);return html`<button class="li" ${UI.a('go',{to:'stock',id:p.id})}><span class="grow t trunc">${p.name}</span>${q<=0?html`<span class="badge err">${ico('alert')}품절</span>`:html`<span class="badge warn">${ico('alert')}${q}개 남음</span>`}</button>`}):UI.empty('box','재고 위험 상품이 없습니다','재고가 기준값 이하로 떨어지면 알려 드립니다.')}</div>`)}
-    ${UI.sec('최근 주문',recent.length?html`<button class="linkbtn" ${UI.a('go',{to:'orders'})}>전체 보기</button>`:'',html`<div class="group">${recent.length?recent.map(orderRow):UI.empty('receipt','아직 주문이 없습니다','판매 화면에서 주문을 만들면 여기에 쌓입니다.')}</div>`)}
-    ${UI.sec('최근 활동','',html`<div class="group">${logs.length?logs.map(l=>html`<div class="li"><span class="grow small">${l.text}</span><span class="xs muted">${U.time(l.createdAt)}</span></div>`):UI.empty('clock','활동 기록이 없습니다','상품 등록, 판매, 환불이 기록됩니다.')}</div>`)}</div>`}
+      ${trim?Chart.wrap('오늘의 매출 추이','시간대별 결제 기록 합계',Chart.bars(trim,won)):html`<div class="chart"><h3>오늘의 매출 추이</h3>${UI.empty('trend','오늘 결제 기록이 없어요','첫 주문을 결제하면 시간대별로 표시돼요.')}</div>`}
+      <div class="chart"><h3 style="margin-bottom:10px">인기 상품</h3>${top.length?Chart.hbar(top.map(t=>({label:t.n,v:t.q})),v=>v+'개'):UI.empty('tag','판매된 상품이 없어요','오늘 많이 팔린 상품을 보여 줘요.')}</div></div>
+    ${UI.sec('재고 위험',low.length?html`<button class="linkbtn" ${UI.a('go',{to:'inventory'})}>전체 보기</button>`:'',html`<div class="group">${low.length?low.slice(0,5).map(p=>{const q=CatalogService.stockOf(p.id);return html`<button class="li" ${UI.a('go',{to:'stock',id:p.id})}><span class="grow t trunc">${p.name}</span>${q<=0?html`<span class="badge err">${ico('alert')}품절</span>`:html`<span class="badge warn">${ico('alert')}${q}개 남음</span>`}</button>`}):UI.empty('box','재고 위험 상품이 없어요','재고가 기준값 이하로 떨어지면 알려 드려요.')}</div>`)}
+    ${UI.sec('최근 주문',recent.length?html`<button class="linkbtn" ${UI.a('go',{to:'orders'})}>전체 보기</button>`:'',html`<div class="group">${recent.length?recent.map(orderRow):UI.empty('receipt','아직 주문이 없어요','판매 화면에서 주문을 만들면 여기에 쌓여요.')}</div>`)}
+    ${UI.sec('최근 활동','',html`<div class="group">${logs.length?logs.map(l=>html`<div class="li"><span class="grow small">${l.text}</span><span class="xs muted">${U.time(l.createdAt)}</span></div>`):UI.empty('clock','활동 기록이 없어요','상품 등록, 판매, 환불이 기록돼요.')}</div>`)}</div>`}
 };
 /* ===== Inventory ===== */
 Screens.inventory={
@@ -1426,32 +1427,32 @@ Screens.inventory={
   render(){const st=App.st('inventory');const cats=Data.active('categories').sort((a,b)=>a.sort-b.sort);
     return html`<div class="screen"><div class="toolbar">${UI.search('상품 검색','inventory:q',st.q)}${UI.chips('inv.f',st.f||'all',[['all','전체'],['low','부족'],...cats.map(c=>[c.id,c.name,c.color])])}</div><div data-region="inventory-list">${this.list()}</div></div>`},
   list(){const st=App.st('inventory'),f=st.f||'all',q=(st.q||'').trim().toLowerCase();const items=Data.active('products').filter(p=>p.trackStock&&(f==='all'||(f==='low'?CatalogService.isLow(p):p.categoryId===f))&&(!q||p.name.toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q))).sort((a,b)=>CatalogService.stockOf(a.id)-CatalogService.stockOf(b.id));
-    if(!items.length)return html`<div class="group">${Data.active('products').some(p=>p.trackStock)?UI.empty('search','조건에 맞는 상품이 없습니다','필터를 바꿔 보세요.'):UI.empty('box','재고를 추적하는 상품이 없습니다','상품 등록 시 재고 추적을 켜면 표시됩니다.',html`<button class="btn primary" ${UI.a('product.new')}>상품 등록</button>`)}</div>`;
+    if(!items.length)return html`<div class="group">${Data.active('products').some(p=>p.trackStock)?UI.empty('search','조건에 맞는 상품이 없어요','필터를 바꿔 보세요.'):UI.empty('box','재고를 추적하는 상품이 없어요','상품 등록 시 재고 추적을 켜면 표시돼요.',html`<button class="btn primary" ${UI.a('product.new')}>상품 등록</button>`)}</div>`;
     const lim=st.limit||40;return html`<div class="group">${items.slice(0,lim).map(p=>{const n=CatalogService.stockOf(p.id);return html`<button class="li" ${UI.a('go',{to:'stock',id:p.id})}><div class="grow"><div class="t trunc">${p.name}</div><div class="s">부족 기준 ${p.lowStock}개${p.sku?`, ${p.sku}`:''}</div></div>${n<=0?html`<span class="badge err">${ico('alert')}품절</span>`:n<=p.lowStock?html`<span class="badge warn">${ico('alert')}부족</span>`:''}<span class="amt" data-stock="${p.name}">${n}개</span></button>`})}${UI.more('inv.more',lim,items.length)}</div>`}
 };
 Screens.stock={
   title:'재고 상세',
-  render(p){const pr=Data.get('products',p.id);if(!pr)return html`<div class="screen">${UI.empty('alert','상품을 찾을 수 없습니다','목록에서 다시 선택하세요.')}</div>`;const vs=Data.active('productVariants').filter(v=>v.productId===p.id);const mv=Data.list('inventoryMovements').filter(m=>m.productId===p.id).sort((a,b)=>b.createdAt-a.createdAt||0);const st=App.st('stock'),lim=st.limit||30;
+  render(p){const pr=Data.get('products',p.id);if(!pr)return html`<div class="screen">${UI.empty('alert','상품을 찾을 수 없어요','목록에서 다시 선택하세요.')}</div>`;const vs=Data.active('productVariants').filter(v=>v.productId===p.id);const mv=Data.list('inventoryMovements').filter(m=>m.productId===p.id).sort((a,b)=>b.createdAt-a.createdAt||0);const st=App.st('stock'),lim=st.limit||30;
     return html`<div class="screen"><div class="tape-wrap"><div class="tape"><div class="muted small">${pr.name}</div><div class="big amt" data-testid="stock-total">${CatalogService.stockOf(p.id)}개</div><div class="small muted">부족 기준 ${pr.lowStock}개</div></div></div>
     ${vs.map(v=>html`<div class="group" style="margin-top:10px"><div class="li"><span class="grow t">${v.name}</span><span class="amt">${v.stock}개</span></div><div class="li row wrap" style="gap:6px">${[['RESTOCK','입고'],['ISSUE','출고'],['WASTE','폐기'],['ADJUSTMENT','수량 조정']].map(([k,l])=>html`<button class="btn sm ${k==='RESTOCK'?'soft':''}" ${UI.a('stock.op',{v:v.id,k})}>${l}</button>`)}</div></div>`)}
-    ${UI.sec('재고 이력',html`<button class="linkbtn" ${UI.a('product.edit',{id:p.id})}>상품 수정</button>`,html`<div class="group">${mv.length?mv.slice(0,lim).map(m=>html`<div class="li"><div class="grow"><div class="t">${C.MOVE[m.reason]||m.reason}</div><div class="s">${U.dt(m.createdAt)}${m.memo?`, ${m.memo}`:''}, 처리 후 ${m.stockAfter}개</div></div><span class="amt ${m.quantityDelta<0?'danger-t':'ok-t'}">${m.quantityDelta>0?'+':''}${m.quantityDelta}</span></div>`):UI.empty('clock','재고 이력이 없습니다','입고하면 기록이 쌓입니다.')}${UI.more('stock.more',lim,mv.length)}</div>`)}</div>`}
+    ${UI.sec('재고 이력',html`<button class="linkbtn" ${UI.a('product.edit',{id:p.id})}>상품 수정</button>`,html`<div class="group">${mv.length?mv.slice(0,lim).map(m=>html`<div class="li"><div class="grow"><div class="t">${C.MOVE[m.reason]||m.reason}</div><div class="s">${U.dt(m.createdAt)}${m.memo?`, ${m.memo}`:''}, 처리 후 ${m.stockAfter}개</div></div><span class="amt ${m.quantityDelta<0?'danger-t':'ok-t'}">${m.quantityDelta>0?'+':''}${m.quantityDelta}</span></div>`):UI.empty('clock','재고 이력이 없어요','입고하면 기록이 쌓여요.')}${UI.more('stock.more',lim,mv.length)}</div>`)}</div>`}
 };
 Object.assign(Actions,{
   'inv.f':d=>{const s=App.st('inventory');s.f=d.v;s.limit=undefined;App.rerender()},
   'inv.more':()=>{const s=App.st('inventory');s.limit=(s.limit||40)+40;App.regionList('inventory')},
   'stock.more':()=>{const s=App.st('stock');s.limit=(s.limit||30)+30;App.rerender()},
-  'stock.op':d=>{if(!App.can('inventory'))return App.deny();const adj=d.k==='ADJUSTMENT',opId=U.uid();Form.open({title:'재고 '+C.MOVE[d.k],fields:[{name:'qty',label:adj?'실제 수량':'수량',type:'num',required:true},{name:'memo',label:'메모',max:80}],submit:C.MOVE[d.k]+' 저장',async onSubmit(v){await InventoryService.apply({opId,variantId:d.v,kind:d.k,qty:v.qty,memo:v.memo});Toast.ok(C.MOVE[d.k]+' 저장했습니다')}})},
-  'stock.quick':()=>{if(!App.can('inventory'))return App.deny();const vs=Data.active('productVariants').filter(v=>{const p=Data.get('products',v.productId);return p&&!p.deletedAt});if(!vs.length){Toast.err('재고를 추적하는 상품을 먼저 등록하세요.');return}const opId=U.uid();Form.open({title:'재고 입고',fields:[{name:'v',label:'상품',type:'select',options:vs.map(v=>{const p=Data.get('products',v.productId);return[v.id,p.name+(v.choiceId?' / '+v.name:'')]})},{name:'qty',label:'입고 수량',type:'num',required:true},{name:'memo',label:'메모',max:80}],submit:'입고 저장',async onSubmit(v){await InventoryService.apply({opId,variantId:v.v,kind:'RESTOCK',qty:v.qty,memo:v.memo});Toast.ok('입고를 저장했습니다')}})}
+  'stock.op':d=>{if(!App.can('inventory'))return App.deny();const adj=d.k==='ADJUSTMENT',opId=U.uid();Form.open({title:'재고 '+C.MOVE[d.k],fields:[{name:'qty',label:adj?'실제 수량':'수량',type:'num',required:true},{name:'memo',label:'메모',max:80}],submit:C.MOVE[d.k]+' 저장',async onSubmit(v){await InventoryService.apply({opId,variantId:d.v,kind:d.k,qty:v.qty,memo:v.memo});Toast.ok(C.MOVE[d.k]+' 저장했어요')}})},
+  'stock.quick':()=>{if(!App.can('inventory'))return App.deny();const vs=Data.active('productVariants').filter(v=>{const p=Data.get('products',v.productId);return p&&!p.deletedAt});if(!vs.length){Toast.err('재고를 추적하는 상품을 먼저 등록하세요.');return}const opId=U.uid();Form.open({title:'재고 입고',fields:[{name:'v',label:'상품',type:'select',options:vs.map(v=>{const p=Data.get('products',v.productId);return[v.id,p.name+(v.choiceId?' / '+v.name:'')]})},{name:'qty',label:'입고 수량',type:'num',required:true},{name:'memo',label:'메모',max:80}],submit:'입고 저장',async onSubmit(v){await InventoryService.apply({opId,variantId:v.v,kind:'RESTOCK',qty:v.qty,memo:v.memo});Toast.ok('입고를 저장했어요')}})}
 });
 /* ===== More hub ===== */
-Screens.more={title:'전체',render(){const s=App.settings();const e=App.emp();return html`<div class="screen"><div class="group"><button class="li" ${UI.a('emp.switch')}><div class="thumb">${ico('id')}</div><div class="grow"><div class="t">${e?e.name:'직원 없음'}</div><div class="s">${e?C.ROLES[e.role]:''}, 눌러서 작업자 변경</div></div>${ico('chev','s')}</button></div><div class="group" style="margin-top:12px">${MORE.filter(([k])=>k!=='tables'||s.tablesEnabled).map(([k,l,i])=>html`<button class="li" ${UI.a('go',{to:k})}><div class="thumb" style="width:34px;height:34px">${ico(i,'s')}</div><span class="grow t">${l}</span>${ico('chev','s')}</button>`)}</div><p class="xs muted" style="text-align:center;margin-top:18px">SERVIQ ${C.VERSION}, Run your store, beautifully.</p></div>`}};
+Screens.more={title:'전체',render(){const s=App.settings();const e=App.emp();return html`<div class="screen"><div class="group"><button class="li" ${UI.a('emp.switch')}><div class="thumb">${ico('id')}</div><div class="grow"><div class="t">${e?e.name:'직원 없음'}</div><div class="s">${e?C.ROLES[e.role]:''}, 눌러서 작업자 변경</div></div>${ico('chev','s')}</button></div><div class="group" style="margin-top:12px">${MORE.filter(([k])=>k!=='tables'||s.tablesEnabled).map(([k,l,i])=>html`<button class="li" ${UI.a('go',{to:k})}><div class="thumb" style="width:34px;height:34px">${ico(i,'s')}</div><span class="grow t">${l}</span>${ico('chev','s')}</button>`)}</div><p class="xs muted" style="text-align:center;margin-top:18px">SERVIQ ${C.VERSION}</p></div>`}};
 /* ===== Products ===== */
 Screens.products={
   title:'상품 관리',
   actions:()=>html`<button class="iconbtn" aria-label="카테고리 관리" ${UI.a('cat.manage')}>${ico('menu')}</button><button class="iconbtn" aria-label="상품 등록" ${UI.a('product.new')}>${ico('plus')}</button>`,
   render(){const st=App.st('products');return html`<div class="screen"><div class="toolbar">${UI.search('상품명, SKU 검색','products:q',st.q)}${UI.seg('prod.f',st.f||'on',[['on','판매 중'],['off','판매 중지'],['arc','보관함']])}</div><div data-region="products-list">${this.list()}</div></div>`},
   list(){const st=App.st('products'),f=st.f||'on',q=(st.q||'').trim().toLowerCase();const items=Data.list('products').filter(p=>(f==='arc'?p.deletedAt:!p.deletedAt&&(f==='on'?p.active:!p.active))&&(!q||p.name.toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-    if(!items.length)return html`<div class="group">${UI.empty('tag',f==='arc'?'보관한 상품이 없습니다':'상품이 없습니다',f==='arc'?'보관한 상품은 과거 매출 기록을 그대로 유지합니다.':'첫 상품을 등록해 판매를 시작하세요.',f==='arc'?'':html`<button class="btn primary" ${UI.a('product.new')}>상품 등록</button>`)}</div>`;
+    if(!items.length)return html`<div class="group">${UI.empty('tag',f==='arc'?'보관한 상품이 없어요':'상품이 없어요',f==='arc'?'보관한 상품은 과거 매출 기록을 그대로 유지해요.':'첫 상품을 등록해 판매를 시작하세요.',f==='arc'?'':html`<button class="btn primary" ${UI.a('product.new')}>상품 등록</button>`)}</div>`;
     const lim=st.limit||40;return html`<div class="group">${items.slice(0,lim).map(p=>{const c=p.categoryId&&Data.get('categories',p.categoryId);return html`<button class="li" ${UI.a('product.edit',{id:p.id})}><div class="thumb">${p.image?new Safe(`<img alt="" src="${esc(p.image)}">`):(p.icon||ico('tag','s'))}</div><div class="grow"><div class="t trunc">${p.name}</div><div class="s trunc">${c?c.name:'미분류'}, ${C.PTYPE[p.type]}${p.trackStock?`, 재고 ${CatalogService.stockOf(p.id)}`:''}</div></div><span class="amt">${won(p.price)}</span></button>`})}${UI.more('prod.more',lim,items.length)}</div>`}
 };
 const ProductEditor={
@@ -1473,7 +1474,7 @@ const ProductEditor={
       <div class="row wrap" style="gap:14px"><label class="row small" style="gap:6px"><input type="checkbox" data-bind="optionGroups.${i}.required" ${g.required?new Safe('checked'):''}>필수</label><label class="row small" style="gap:6px"><input type="checkbox" data-bind="optionGroups.${i}.multi" ${g.multi?new Safe('checked'):''}>여러 개 선택</label></div>
       ${g.choices.map((c,j)=>html`<div class="row" style="gap:6px"><input class="input grow" aria-label="선택지 이름" placeholder="선택지" data-bind="optionGroups.${i}.choices.${j}.name" value="${c.name}"><input class="input num" style="width:84px" aria-label="추가 금액" inputmode="numeric" placeholder="+원" data-bind="optionGroups.${i}.choices.${j}.priceDelta" value="${c.priceDelta}"><input class="input num" style="width:60px" aria-label="추가 재고 사용량" inputmode="numeric" placeholder="재고+" data-bind="optionGroups.${i}.choices.${j}.stockUse" value="${c.stockUse||''}"><button class="iconbtn" aria-label="선택지 삭제" ${UI.a('pe.delc',{i,j})}>${ico('x','s')}</button></div>`)}
       <button class="linkbtn" style="align-self:flex-start" ${UI.a('pe.addc',{i})}>선택지 추가</button></div>`)}
-      ${st.trackStock&&st.optionGroups.some(g=>!g.multi)?html`<div class="field"><label>옵션별 재고 관리</label><select class="input" data-bind="stockGroupId"><option value="">상품 전체로 관리</option>${st.optionGroups.filter(g=>!g.multi).map(g=>html`<option value="${g.id}" ${g.id===st.stockGroupId?new Safe('selected'):''}>${g.name||'이름 없는 그룹'} 기준</option>`)}</select><div class="hint">‘재고+’는 그 옵션을 고를 때 상품 1개당 추가로 줄어드는 재고입니다.</div></div>`:''}</div>`:''}
+      ${st.trackStock&&st.optionGroups.some(g=>!g.multi)?html`<div class="field"><label>옵션별 재고 관리</label><select class="input" data-bind="stockGroupId"><option value="">상품 전체로 관리</option>${st.optionGroups.filter(g=>!g.multi).map(g=>html`<option value="${g.id}" ${g.id===st.stockGroupId?new Safe('selected'):''}>${g.name||'이름 없는 그룹'} 기준</option>`)}</select><div class="hint">‘재고+’는 그 옵션을 고를 때 상품 1개당 추가로 줄어드는 재고예요.</div></div>`:''}</div>`:''}
     <div class="stack">${tracked?html`<label class="switch"><span>재고 추적</span><input type="checkbox" data-bind="trackStock" data-change="pe.repaint" ${st.trackStock?new Safe('checked'):''}></label>`:''}
       ${tracked&&st.trackStock?html`<div class="grid2">${st.id?'':inp('초기 재고','initialStock',st.initialStock,num+' data-testid="p-stock"')}${inp('부족 기준값','lowStock',st.lowStock,num)}</div>`:''}
       <div class="field"><label>세금</label><select class="input" data-bind="taxMode" data-change="pe.repaint"><option value="default" ${st.taxMode==='default'?new Safe('selected'):''}>매장 기본 세율</option><option value="free" ${st.taxMode==='free'?new Safe('selected'):''}>면세</option><option value="custom" ${st.taxMode==='custom'?new Safe('selected'):''}>직접 입력</option></select></div>
@@ -1495,32 +1496,32 @@ Object.assign(Actions,{
   'pe.delc':d=>{const s=Sheet.top();s.state.optionGroups[d.i].choices.splice(Number(d.j),1);s.dirty=true;Sheet.paint(s)},
   'pe.noimg':()=>{const s=Sheet.top();s.state.image=null;s.dirty=true;Sheet.paint(s)},
   'pe.image':async(d,el)=>{const f=el.files[0];if(!f)return;if(!f.type.startsWith('image/')){Toast.err('이미지 파일을 선택하세요.');return}const s=Sheet.top();s.state.image=await Files.thumb(f);s.dirty=true;Sheet.paint(s)},
-  'pe.save':async()=>{const s=Sheet.top();await CatalogService.save(s.state);s.dirty=false;await Sheet.close(true);Toast.ok('상품을 저장했습니다')},
-  'pe.dup':async()=>{const s=Sheet.top();await CatalogService.duplicate(s.state.id);s.dirty=false;await Sheet.close(true);Toast.ok('상품을 복제했습니다')},
-  'pe.archive':async()=>{const s=Sheet.top(),id=s.state.id;await CatalogService.archive(id);s.dirty=false;await Sheet.close(true);Toast.show('상품을 보관했습니다','',()=>CatalogService.archive(id,false).catch(App.err))},
-  'pe.restore':async()=>{const s=Sheet.top();await CatalogService.archive(s.state.id,false);s.dirty=false;await Sheet.close(true);Toast.ok('보관을 해제했습니다')},
-  'cat.manage':()=>{Sheet.open({key:'cats',title:'카테고리',guard:false,body:()=>{const cs=Data.active('categories').sort((a,b)=>a.sort-b.sort);return html`<div class="stack">${cs.length?html`<div class="group">${cs.map((c,i)=>html`<div class="li"><span class="chip" style="min-height:0;border:0;padding:0;background:none">${new Safe(`<i class="sw" style="background:${esc(c.color)}"></i>`)}</span><span class="grow t trunc">${c.name}</span><button class="iconbtn" aria-label="위로" ${UI.a('cat.mv',{id:c.id,d:-1})} ${i===0?new Safe('disabled'):''}>${ico('up','s')}</button><button class="iconbtn" aria-label="아래로" ${UI.a('cat.mv',{id:c.id,d:1})} ${i===cs.length-1?new Safe('disabled'):''}>${ico('down','s')}</button><button class="iconbtn" aria-label="수정" ${UI.a('cat.edit',{id:c.id})}>${ico('edit','s')}</button><button class="iconbtn" aria-label="삭제" ${UI.a('cat.del',{id:c.id})}>${ico('trash','s')}</button></div>`)}</div>`:UI.empty('menu','카테고리가 없습니다','카테고리로 상품을 묶어 빠르게 찾으세요.')}<button class="btn soft block" ${UI.a('cat.edit')}>카테고리 추가</button></div>`}})},
+  'pe.save':async()=>{const s=Sheet.top();await CatalogService.save(s.state);s.dirty=false;await Sheet.close(true);Toast.ok('상품을 저장했어요')},
+  'pe.dup':async()=>{const s=Sheet.top();await CatalogService.duplicate(s.state.id);s.dirty=false;await Sheet.close(true);Toast.ok('상품을 복제했어요')},
+  'pe.archive':async()=>{const s=Sheet.top(),id=s.state.id;await CatalogService.archive(id);s.dirty=false;await Sheet.close(true);Toast.show('상품을 보관했어요','',()=>CatalogService.archive(id,false).catch(App.err))},
+  'pe.restore':async()=>{const s=Sheet.top();await CatalogService.archive(s.state.id,false);s.dirty=false;await Sheet.close(true);Toast.ok('보관을 해제했어요')},
+  'cat.manage':()=>{Sheet.open({key:'cats',title:'카테고리',guard:false,body:()=>{const cs=Data.active('categories').sort((a,b)=>a.sort-b.sort);return html`<div class="stack">${cs.length?html`<div class="group">${cs.map((c,i)=>html`<div class="li"><span class="chip" style="min-height:0;border:0;padding:0;background:none">${new Safe(`<i class="sw" style="background:${esc(c.color)}"></i>`)}</span><span class="grow t trunc">${c.name}</span><button class="iconbtn" aria-label="위로" ${UI.a('cat.mv',{id:c.id,d:-1})} ${i===0?new Safe('disabled'):''}>${ico('up','s')}</button><button class="iconbtn" aria-label="아래로" ${UI.a('cat.mv',{id:c.id,d:1})} ${i===cs.length-1?new Safe('disabled'):''}>${ico('down','s')}</button><button class="iconbtn" aria-label="수정" ${UI.a('cat.edit',{id:c.id})}>${ico('edit','s')}</button><button class="iconbtn" aria-label="삭제" ${UI.a('cat.del',{id:c.id})}>${ico('trash','s')}</button></div>`)}</div>`:UI.empty('menu','카테고리가 없어요','카테고리로 상품을 묶어 빠르게 찾으세요.')}<button class="btn soft block" ${UI.a('cat.edit')}>카테고리 추가</button></div>`}})},
   'cat.mv':async d=>{await CatalogService.moveCategory(d.id,Number(d.d));Sheet.repaint()},
   'cat.edit':d=>{const c=d.id&&Data.get('categories',d.id);Form.open({title:c?'카테고리 수정':'카테고리 추가',fields:[{name:'name',label:'이름',required:true,max:30},{name:'color',label:'색상',type:'select',options:[['#2563EB','파랑'],['#169B72','초록'],['#D99122','노랑'],['#8B5CC4','보라'],['#DC4E55','빨강'],['#667085','회색']]}],values:c||{color:'#2563EB'},async onSubmit(v){await CatalogService.saveCategory({...v,id:c&&c.id});const n=Sheet.stack.find(s=>s.key==='cats');if(n)Sheet.paint(n)}})},
-  'cat.del':d=>{const c=Data.get('categories',d.id);const others=Data.active('categories').filter(x=>x.id!==d.id);const n=Data.active('products').filter(p=>p.categoryId===d.id).length;Form.open({title:c.name+' 삭제',intro:html`<p class="muted" style="margin-bottom:12px">소속 상품 ${n}개는 삭제되지 않습니다. 옮길 곳을 고르세요.</p>`,fields:[{name:'target',label:'상품 이동',type:'select',options:[['','미분류로 두기'],...others.map(x=>[x.id,x.name])]}],submit:'카테고리 삭제',async onSubmit(v){await CatalogService.deleteCategory(d.id,v.target||null);const k=Sheet.stack.find(s=>s.key==='cats');if(k)Sheet.paint(k);Toast.ok('카테고리를 삭제했습니다')}})}
+  'cat.del':d=>{const c=Data.get('categories',d.id);const others=Data.active('categories').filter(x=>x.id!==d.id);const n=Data.active('products').filter(p=>p.categoryId===d.id).length;Form.open({title:c.name+' 삭제',intro:html`<p class="muted" style="margin-bottom:12px">소속 상품 ${n}개는 삭제되지 않아요. 옮길 곳을 고르세요.</p>`,fields:[{name:'target',label:'상품 이동',type:'select',options:[['','미분류로 두기'],...others.map(x=>[x.id,x.name])]}],submit:'카테고리 삭제',async onSubmit(v){await CatalogService.deleteCategory(d.id,v.target||null);const k=Sheet.stack.find(s=>s.key==='cats');if(k)Sheet.paint(k);Toast.ok('카테고리를 삭제했어요')}})}
 });
 /* ===== Tables ===== */
 Screens.tables={
   title:'테이블 관리',
   actions:()=>html`<button class="iconbtn" aria-label="테이블 추가" ${UI.a('tbl.edit')}>${ico('plus')}</button>`,
   render(){const ts=Data.active('tables').sort((a,b)=>a.number.localeCompare(b.number,'ko',{numeric:true}));const z=[...new Set(ts.map(t=>t.zone||'기본 구역'))];
-    if(!ts.length)return html`<div class="screen"><div class="group">${UI.empty('table','테이블이 없습니다','테이블을 추가하면 주문을 자리별로 관리할 수 있습니다.',html`<button class="btn primary" ${UI.a('tbl.edit')}>테이블 추가</button>`)}</div></div>`;
+    if(!ts.length)return html`<div class="screen"><div class="group">${UI.empty('table','테이블이 없어요','테이블을 추가하면 주문을 자리별로 관리할 수 있어요.',html`<button class="btn primary" ${UI.a('tbl.edit')}>테이블 추가</button>`)}</div></div>`;
     return html`<div class="screen">${z.map(zone=>UI.sec(zone,'',html`<div class="tgrid">${ts.filter(t=>(t.zone||'기본 구역')===zone).map(t=>{const os=(t.activeOrderIds||[]).map(i=>Data.get('orders',i)).filter(Boolean),sum=os.reduce((a,o)=>a+o.grandTotal,0);return html`<button class="tcard ${t.status}" ${UI.a('tbl.open',{id:t.id})}><div class="row between"><b style="font-size:17px">${t.number}</b><span class="xs muted">${t.seats}석</span></div><div class="small trunc">${t.name}</div><div style="margin-top:auto">${badge(t.status,C.TABLE[t.status])}</div>${os.length?html`<div class="amt small b">${won(sum)}</div>`:''}</button>`})}</div>`))}</div>`}
 };
 Object.assign(Actions,{
-  'tbl.edit':d=>{if(!App.can('catalog'))return App.deny();const t=d.id&&Data.get('tables',d.id);Form.open({title:t?'테이블 수정':'테이블 추가',fields:[{name:'number',label:'테이블 번호',required:true,max:10},{name:'name',label:'테이블 이름',max:30},{name:'seats',label:'좌석 수',type:'num',required:true},{name:'zone',label:'구역',max:20,ph:'예: 창가'},...(t?[{name:'status',label:'상태',type:'select',options:Object.entries(C.TABLE)}]:[])],values:t||{seats:4},async onSubmit(v){await TableService.save({...v,id:t&&t.id});Toast.ok('테이블을 저장했습니다')}})},
-  'tbl.open':d=>{const render=()=>{const t=Data.get('tables',d.id),os=(t.activeOrderIds||[]).map(i=>Data.get('orders',i)).filter(Boolean);const emptyT=Data.active('tables').filter(x=>x.status==='empty'&&x.id!==t.id);return html`<div class="stack"><div class="row between">${badge(t.status,C.TABLE[t.status])}<span class="small muted">${t.seats}석${t.zone?`, ${t.zone}`:''}</span></div>${os.length?html`<div class="group">${os.map(orderRow)}</div>`:html`<div class="group">${UI.empty('receipt','연결된 주문이 없습니다','주문을 넣으면 여기에 표시됩니다.')}</div>`}
+  'tbl.edit':d=>{if(!App.can('catalog'))return App.deny();const t=d.id&&Data.get('tables',d.id);Form.open({title:t?'테이블 수정':'테이블 추가',fields:[{name:'number',label:'테이블 번호',required:true,max:10},{name:'name',label:'테이블 이름',max:30},{name:'seats',label:'좌석 수',type:'num',required:true},{name:'zone',label:'구역',max:20,ph:'예: 창가'},...(t?[{name:'status',label:'상태',type:'select',options:Object.entries(C.TABLE)}]:[])],values:t||{seats:4},async onSubmit(v){await TableService.save({...v,id:t&&t.id});Toast.ok('테이블을 저장했어요')}})},
+  'tbl.open':d=>{const render=()=>{const t=Data.get('tables',d.id),os=(t.activeOrderIds||[]).map(i=>Data.get('orders',i)).filter(Boolean);const emptyT=Data.active('tables').filter(x=>x.status==='empty'&&x.id!==t.id);return html`<div class="stack"><div class="row between">${badge(t.status,C.TABLE[t.status])}<span class="small muted">${t.seats}석${t.zone?`, ${t.zone}`:''}</span></div>${os.length?html`<div class="group">${os.map(orderRow)}</div>`:html`<div class="group">${UI.empty('receipt','연결된 주문이 없어요','주문을 넣으면 여기에 표시돼요.')}</div>`}
     <div class="stack" style="gap:8px">${['empty','occupied'].includes(t.status)?html`<button class="btn primary block" ${UI.a('tbl.order',{id:t.id})}>${t.status==='occupied'?'주문 추가':'주문 받기'}</button>`:''}${t.status==='occupied'?html`${emptyT.length?html`<div class="field"><label>테이블 이동</label><select class="input" data-change="tbl.move" data-from="${t.id}"><option value="">이동할 테이블 선택</option>${emptyT.map(x=>html`<option value="${x.id}">${x.number}번 ${x.name}</option>`)}</select></div>`:''}<button class="btn block" ${UI.a('tbl.end',{id:t.id})}>이용 종료</button>`:''}${t.status==='cleaning'?html`<button class="btn primary block" ${UI.a('tbl.clean',{id:t.id})}>정리 완료</button>`:''}<div class="row"><button class="btn sm grow" ${UI.a('tbl.edit',{id:t.id})}>수정</button>${t.status!=='occupied'?html`<button class="btn sm grow danger-soft" ${UI.a('tbl.del',{id:t.id})}>삭제</button>`:''}</div></div></div>`};const t=Data.get('tables',d.id);Sheet.open({key:'tbl',title:t.number+'번 테이블',guard:false,body:render})},
   'tbl.order':async d=>{Cart.orderType='table';Cart.tableId=d.id;await Sheet.closeAll(true);Nav.go('pos');App.rerender()},
-  'tbl.move':async(d,el)=>{if(!el.value)return;await TableService.move(el.dataset.from,el.value);await Sheet.closeAll(true);Toast.ok('테이블을 이동했습니다')},
+  'tbl.move':async(d,el)=>{if(!el.value)return;await TableService.move(el.dataset.from,el.value);await Sheet.closeAll(true);Toast.ok('테이블을 이동했어요')},
   'tbl.end':async d=>{await TableService.endUse(d.id);Sheet.repaint()},
-  'tbl.clean':async d=>{await TableService.cleaned(d.id);await Sheet.closeAll(true);Toast.ok('정리를 완료했습니다')},
-  'tbl.del':async d=>{if(await Dialog.confirm({title:'테이블을 삭제할까요?',text:'과거 주문 기록은 유지됩니다.',ok:'삭제',danger:true})){await TableService.remove(d.id);await Sheet.closeAll(true)}}
+  'tbl.clean':async d=>{await TableService.cleaned(d.id);await Sheet.closeAll(true);Toast.ok('정리를 완료했어요')},
+  'tbl.del':async d=>{if(await Dialog.confirm({title:'테이블을 삭제할까요?',text:'과거 주문 기록은 유지돼요.',ok:'삭제',danger:true})){await TableService.remove(d.id);await Sheet.closeAll(true)}}
 });
 /* ===== Period control, Sales, Analytics ===== */
 const Period={
@@ -1536,13 +1537,13 @@ Screens.sales={
   render(){const[a,b]=Period.range();const s=Analytics.full(a,b);
     return html`<div class="screen">${Period.ui()}<div class="tape-wrap"><div class="tape"><div class="small muted">${a===b?a:a+' ~ '+b} 순매출</div><div class="big amt">${won(s.net)}</div><div class="dash"></div><div class="tape-row"><span>총매출</span><span class="amt">${won(s.gross)}</span></div><div class="tape-row"><span>환불</span><span class="amt">-${won(s.refund)}</span></div><div class="tape-row"><span>주문 건수</span><span class="amt">${s.count}건</span></div><div class="tape-row"><span>평균 주문 금액</span><span class="amt">${won(s.avg)}</span></div></div></div>
     ${UI.sec('결제 수단별','',html`<div class="group">${Object.entries(C.METHODS).map(([k,l])=>html`<div class="li"><span class="grow t">${l}</span><span class="amt">${won(s.by[k])}</span></div>`)}</div>`)}
-    ${UI.sec('일별 매출','',html`<div class="group">${s.gross||s.refund?UI.table([{t:'날짜'},{t:'주문',r:1},{t:'총매출',r:1},{t:'환불',r:1},{t:'순매출',r:1}],s.trend.filter(t=>t.gross||t.refund).reverse().map(t=>[t.k,t.count,won(t.gross),won(t.refund),won(t.gross-t.refund)])):UI.empty('trend','이 기간의 매출이 없습니다','기간을 바꾸거나 판매를 시작하세요.')}</div>`)}</div>`}
+    ${UI.sec('일별 매출','',html`<div class="group">${s.gross||s.refund?UI.table([{t:'날짜'},{t:'주문',r:1},{t:'총매출',r:1},{t:'환불',r:1},{t:'순매출',r:1}],s.trend.filter(t=>t.gross||t.refund).reverse().map(t=>[t.k,t.count,won(t.gross),won(t.refund),won(t.gross-t.refund)])):UI.empty('trend','이 기간의 매출이 없어요','기간을 바꾸거나 판매를 시작하세요.')}</div>`)}</div>`}
 };
 Screens.analytics={
   title:'분석',
   actions:()=>html`<button class="iconbtn" aria-label="보고서 내보내기" ${UI.a('analytics.csv')}>${ico('share')}</button>`,
   render(){const[a,b]=Period.range();const s=Analytics.full(a,b);
-    if(!s.gross&&!s.refund)return html`<div class="screen">${Period.ui()}<div class="group">${UI.empty('chart','분석할 데이터가 없습니다','이 기간에 저장된 결제 기록이 없습니다. 기간을 바꾸거나 판매를 시작하세요.')}</div></div>`;
+    if(!s.gross&&!s.refund)return html`<div class="screen">${Period.ui()}<div class="group">${UI.empty('chart','분석할 데이터가 없어요','이 기간에 저장된 결제 기록이 없어요. 기간을 바꾸거나 판매를 시작하세요.')}</div></div>`;
     const tr=s.trend.map(t=>({label:DATE_LABEL(t.k),v:Math.max(0,t.gross-t.refund),k:t.k}));const avg=s.trend.map(t=>({label:DATE_LABEL(t.k),v:t.count?Money.rdiv(t.gross,t.count):0}));const hrs=s.hours.map(h=>({label:h.h+'시',v:h.count}));const rf=s.trend.map(t=>({label:DATE_LABEL(t.k),v:t.refund}));
     const low=Analytics.lowStock();const tm=rows=>UI.table([{t:'구분'},{t:'값',r:1}],rows);const count=v=>v+'건';
     const prior=this.prior(a,b);const delta=prior.net?Math.round((s.net-prior.net)/Math.abs(prior.net)*100):null;
@@ -1550,15 +1551,15 @@ Screens.analytics={
     <div class="charts sec">
       ${Chart.wrap('매출 추이','일별 순매출',tr.length>1?Chart.line(tr,won):Chart.bars(tr,won),tm(tr.map(t=>[t.k,won(t.v)])))}
       ${Chart.wrap('시간대별 주문 수','결제 시각 기준',Chart.bars(hrs,count),tm(hrs.filter(h=>h.v).map(h=>[h.label,h.v+'건'])))}
-      <div class="chart"><h3>상품별 매출</h3><div class="cap">환불 차감, 상위 8개</div>${s.products.length?Chart.hbar(s.products.slice(0,8).map(p=>({label:p.name,v:p.amt})),won):UI.empty('tag','데이터가 없습니다','')}</div>
-      <div class="chart"><h3>카테고리별 매출</h3><div class="cap">환불 차감</div>${s.cats.length?Chart.hbar(s.cats.slice(0,8).map(p=>({label:p.name,v:p.amt})),won):UI.empty('menu','데이터가 없습니다','')}</div>
+      <div class="chart"><h3>상품별 매출</h3><div class="cap">환불 차감, 상위 8개</div>${s.products.length?Chart.hbar(s.products.slice(0,8).map(p=>({label:p.name,v:p.amt})),won):UI.empty('tag','데이터가 없어요','')}</div>
+      <div class="chart"><h3>카테고리별 매출</h3><div class="cap">환불 차감</div>${s.cats.length?Chart.hbar(s.cats.slice(0,8).map(p=>({label:p.name,v:p.amt})),won):UI.empty('menu','데이터가 없어요','')}</div>
       <div class="chart"><h3>결제 수단 비중</h3><div class="cap">결제 기록 금액 기준</div>${Chart.split(Object.entries(C.METHODS).map(([k,l])=>({label:l,v:s.by[k],c:METHOD_C[k]})),won)}</div>
       ${Chart.wrap('환불 추이','일별 환불액',Chart.bars(rf,won),tm(rf.filter(t=>t.v).map(t=>[t.label,won(t.v)])))}
       ${Chart.wrap('평균 객단가','일별 총매출 ÷ 주문 건수',Chart.bars(avg,won))}
     </div>
     ${UI.sec('상품 판매 순위','',html`<div class="group">${UI.table([{t:'순위',r:1},{t:'상품'},{t:'수량',r:1},{t:'매출',r:1}],s.products.slice(0,20).map((p,i)=>[i+1,p.name,p.qty,won(p.amt)]))}</div>`)}
-    ${UI.sec('재고 부족 목록','',html`<div class="group">${low.length?UI.table([{t:'상품'},{t:'재고',r:1},{t:'기준',r:1}],low.map(p=>[p.name,CatalogService.stockOf(p.id),p.lowStock])):UI.empty('box','부족한 재고가 없습니다','')}</div>`)}
-    <p class="xs muted" style="margin-top:12px">추정 매출총이익은 주문 당시 원가가 입력된 상품만 계산합니다(세금 제외 금액 − 원가).</p></div>`},
+    ${UI.sec('재고 부족 목록','',html`<div class="group">${low.length?UI.table([{t:'상품'},{t:'재고',r:1},{t:'기준',r:1}],low.map(p=>[p.name,CatalogService.stockOf(p.id),p.lowStock])):UI.empty('box','부족한 재고가 없어요','')}</div>`)}
+    <p class="xs muted" style="margin-top:12px">추정 매출총이익은 주문 당시 원가가 입력된 상품만 계산해요(세금 제외 금액 − 원가).</p></div>`},
   prior(a,b){const n=Analytics.days(a,b).length;const[y,m,d]=a.split('-').map(Number);const e=U.dateKey(new Date(y,m-1,d-1).getTime()),s=U.dateKey(new Date(y,m-1,d-n).getTime());return Analytics.sum(s,e)}
 };
 Object.assign(Actions,{
@@ -1572,13 +1573,13 @@ Screens.settlement={
   title:'정산',
   render(){const s=SessionService.current();const hist=Data.desc('businessSessions').filter(x=>x.status==='closed');const st=App.st('settlement'),lim=st.limit||20;
     return html`<div class="screen">${s?(()=>{const r=SessionService.liveReport(s);return html`<div class="tape-wrap"><div class="tape"><div class="row between"><span class="small muted">${U.dtFull(s.openedAt)} 시작, ${s.openedBy||''}</span>${badge('paid','영업 중')}</div><div class="dash"></div>${sessionReportView(r,s)}<div class="dash"></div><div class="tape-row"><span>총매출</span><span class="amt">${won(r.gross)}</span></div><div class="tape-row"><span>카드</span><span class="amt">${won(r.by.card)}</span></div><div class="tape-row"><span>이체·간편결제</span><span class="amt">${won(r.by.transfer+r.by.easy)}</span></div></div></div>
-      <div class="row" style="margin-top:12px"><button class="btn grow" ${UI.a('cash.mv',{k:'in'})}>현금 입금</button><button class="btn grow" ${UI.a('cash.mv',{k:'out'})}>현금 출금</button></div><button class="btn primary lg block" style="margin-top:8px" ${UI.a('session.close')}>영업 마감</button>${r.moves.length?UI.sec('현금 입출금','',html`<div class="group">${r.moves.map(m=>html`<div class="li"><div class="grow"><div class="t">${m.kind==='in'?'입금':'출금'}</div><div class="s">${U.dt(m.at)}${m.memo?`, ${m.memo}`:''}</div></div><span class="amt">${m.kind==='out'?'-':''}${won(m.amount)}</span></div>`)}</div>`):''}`})():html`<div class="group">${UI.empty('calc','영업이 시작되지 않았습니다','시작 시재를 입력하면 현금 흐름을 추적합니다.',html`<button class="btn primary" ${UI.a('session.open')}>영업 시작</button>`)}</div>`}
-    ${UI.sec('지난 정산','',html`<div class="group">${hist.length?hist.slice(0,lim).map(x=>html`<button class="li" ${UI.a('go',{to:'session',id:x.id})}><div class="grow"><div class="t">${U.dtFull(x.closedAt)}</div><div class="s">총매출 ${won(x.report.gross)}${x.revisions.length?`, 수정 ${x.revisions.length}회`:''}</div></div><span class="amt ${x.difference?'danger-t':'ok-t'}">${x.difference>0?'+':''}${won(x.difference)}</span></button>`):UI.empty('clock','마감한 영업이 없습니다','영업을 마감하면 보고서가 쌓입니다.')}${UI.more('settle.more',lim,hist.length)}</div>`)}</div>`}
+      <div class="row" style="margin-top:12px"><button class="btn grow" ${UI.a('cash.mv',{k:'in'})}>현금 입금</button><button class="btn grow" ${UI.a('cash.mv',{k:'out'})}>현금 출금</button></div><button class="btn primary lg block" style="margin-top:8px" ${UI.a('session.close')}>영업 마감</button>${r.moves.length?UI.sec('현금 입출금','',html`<div class="group">${r.moves.map(m=>html`<div class="li"><div class="grow"><div class="t">${m.kind==='in'?'입금':'출금'}</div><div class="s">${U.dt(m.at)}${m.memo?`, ${m.memo}`:''}</div></div><span class="amt">${m.kind==='out'?'-':''}${won(m.amount)}</span></div>`)}</div>`):''}`})():html`<div class="group">${UI.empty('calc','영업이 시작되지 않았어요','시작 시재를 입력하면 현금 흐름을 추적해요.',html`<button class="btn primary" ${UI.a('session.open')}>영업 시작</button>`)}</div>`}
+    ${UI.sec('지난 정산','',html`<div class="group">${hist.length?hist.slice(0,lim).map(x=>html`<button class="li" ${UI.a('go',{to:'session',id:x.id})}><div class="grow"><div class="t">${U.dtFull(x.closedAt)}</div><div class="s">총매출 ${won(x.report.gross)}${x.revisions.length?`, 수정 ${x.revisions.length}회`:''}</div></div><span class="amt ${x.difference?'danger-t':'ok-t'}">${x.difference>0?'+':''}${won(x.difference)}</span></button>`):UI.empty('clock','마감한 영업이 없어요','영업을 마감하면 보고서가 쌓여요.')}${UI.more('settle.more',lim,hist.length)}</div>`)}</div>`}
 };
 Screens.session={
   title:'정산 보고서',
   actions:p=>html`<button class="iconbtn" aria-label="CSV 내보내기" ${UI.a('session.csv',{id:p.id})}>${ico('share')}</button>`,
-  render(p){const s=Data.get('businessSessions',p.id);if(!s||!s.report)return html`<div class="screen">${UI.empty('alert','보고서를 찾을 수 없습니다','목록에서 다시 선택하세요.')}</div>`;const r=s.report;
+  render(p){const s=Data.get('businessSessions',p.id);if(!s||!s.report)return html`<div class="screen">${UI.empty('alert','보고서를 찾을 수 없어요','목록에서 다시 선택하세요.')}</div>`;const r=s.report;
     return html`<div class="screen"><div class="tape-wrap"><div class="tape"><div class="small muted">현금 차액</div><div class="big amt" data-testid="difference">${s.difference>0?'+':''}${won(s.difference)}</div><div class="dash"></div>${sessionReportView(r,s)}<div class="tape-row"><span>실제 마감 시재</span><span class="amt">${won(s.closingCash)}</span></div><div class="dash"></div><div class="tape-row"><span>영업 시작</span><span class="num">${U.dtFull(s.openedAt)}</span></div><div class="tape-row"><span>영업 마감</span><span class="num">${U.dtFull(s.closedAt)}</span></div><div class="tape-row"><span>마감 담당자</span><span>${s.closedBy||'-'}</span></div></div></div>
     ${UI.sec('매출 요약','',html`<div class="group"><div class="li"><span class="grow">총매출</span><span class="amt">${won(r.gross)}</span></div><div class="li"><span class="grow">전체 환불</span><span class="amt">-${won(r.refund)}</span></div><div class="li"><span class="grow t">순매출</span><span class="amt">${won(r.net)}</span></div><div class="li"><span class="grow">주문 건수</span><span class="amt">${r.orderCount}건</span></div>${Object.entries(C.METHODS).map(([k,l])=>html`<div class="li"><span class="grow">${l}</span><span class="amt">${won(r.by[k])}</span></div>`)}</div>`)}
     ${r.moves.length?UI.sec('현금 입출금 이력','',html`<div class="group">${r.moves.map(m=>html`<div class="li"><div class="grow"><div class="t">${m.kind==='in'?'입금':'출금'}</div><div class="s">${U.dt(m.at)}${m.memo?`, ${m.memo}`:''}</div></div><span class="amt">${won(m.amount)}</span></div>`)}</div>`):''}
@@ -1587,53 +1588,53 @@ Screens.session={
 };
 Object.assign(Actions,{
   'settle.more':()=>{const s=App.st('settlement');s.limit=(s.limit||20)+20;App.rerender()},
-  'session.open':()=>Form.open({key:'open',title:'영업 시작',fields:[{name:'cash',label:'시작 시재 (원)',type:'num',required:true,ph:'0'}],submit:'영업 시작',async onSubmit(v){await SessionService.open(v.cash);Toast.ok('영업을 시작했습니다')}}),
-  'cash.mv':d=>Form.open({title:d.k==='in'?'현금 입금':'현금 출금',fields:[{name:'amount',label:'금액 (원)',type:'num',required:true},{name:'memo',label:'메모',max:100}],submit:d.k==='in'?'입금 기록':'출금 기록',async onSubmit(v){await SessionService.cash(d.k,v.amount,v.memo);Toast.ok('기록했습니다')}}),
-  'session.close':async()=>{if(!App.can('close'))return App.deny();const s=SessionService.current();if(!s)return;const r=SessionService.liveReport(s);const open=Data.list('orders').filter(o=>o.paymentStatus==='unpaid'&&o.fulfillmentStatus!=='cancelled').length;Form.open({key:'close',title:'영업 마감',intro:html`<div class="banner info" style="justify-content:space-between"><span>예상 금고 현금</span><b class="amt">${won(r.expected)}</b></div>${open?html`<div class="banner warn">${ico('alert','s')}미결제 주문이 ${open}건 있습니다.</div>`:''}`,fields:[{name:'cash',label:'실제 마감 시재 (원)',type:'num',required:true}],submit:'영업 마감',async onSubmit(v){const c=await SessionService.close(s.id,v.cash);Toast.ok('영업을 마감했습니다');setTimeout(()=>Nav.push('session',{id:c.id}),50)}})},
-  'session.reclose':d=>{if(!App.can('close'))return App.deny();Form.open({title:'실사 금액 수정',intro:html`<p class="small muted" style="margin-bottom:10px">기존 값은 수정 이력에 남습니다.</p>`,fields:[{name:'cash',label:'수정할 마감 시재 (원)',type:'num',required:true},{name:'reason',label:'수정 사유',required:true,max:100}],async onSubmit(v){await SessionService.reclose(d.id,v.cash,v.reason);Toast.ok('정산을 수정했습니다')}})},
+  'session.open':()=>Form.open({key:'open',title:'영업 시작',fields:[{name:'cash',label:'시작 시재 (원)',type:'num',required:true,ph:'0'}],submit:'영업 시작',async onSubmit(v){await SessionService.open(v.cash);Toast.ok('영업을 시작했어요')}}),
+  'cash.mv':d=>Form.open({title:d.k==='in'?'현금 입금':'현금 출금',fields:[{name:'amount',label:'금액 (원)',type:'num',required:true},{name:'memo',label:'메모',max:100}],submit:d.k==='in'?'입금 기록':'출금 기록',async onSubmit(v){await SessionService.cash(d.k,v.amount,v.memo);Toast.ok('기록했어요')}}),
+  'session.close':async()=>{if(!App.can('close'))return App.deny();const s=SessionService.current();if(!s)return;const r=SessionService.liveReport(s);const open=Data.list('orders').filter(o=>o.paymentStatus==='unpaid'&&o.fulfillmentStatus!=='cancelled').length;Form.open({key:'close',title:'영업 마감',intro:html`<div class="banner info" style="justify-content:space-between"><span>예상 금고 현금</span><b class="amt">${won(r.expected)}</b></div>${open?html`<div class="banner warn">${ico('alert','s')}미결제 주문이 ${open}건 있어요.</div>`:''}`,fields:[{name:'cash',label:'실제 마감 시재 (원)',type:'num',required:true}],submit:'영업 마감',async onSubmit(v){const c=await SessionService.close(s.id,v.cash);Toast.ok('영업을 마감했어요');setTimeout(()=>Nav.push('session',{id:c.id}),50)}})},
+  'session.reclose':d=>{if(!App.can('close'))return App.deny();Form.open({title:'실사 금액 수정',intro:html`<p class="small muted" style="margin-bottom:10px">기존 값은 수정 이력에 남아요.</p>`,fields:[{name:'cash',label:'수정할 마감 시재 (원)',type:'num',required:true},{name:'reason',label:'수정 사유',required:true,max:100}],async onSubmit(v){await SessionService.reclose(d.id,v.cash,v.reason);Toast.ok('정산을 수정했어요')}})},
   'session.csv':d=>{const s=Data.get('businessSessions',d.id),r=s.report;return Files.save('serviq-settlement-'+U.dateKey(s.closedAt)+'.csv',U.csv([['항목','값'],['영업 시작',U.dtFull(s.openedAt)],['영업 마감',U.dtFull(s.closedAt)],['시작 시재',s.openingCash],['총매출',r.gross],['전체 환불',r.refund],['순매출',r.net],...Object.entries(C.METHODS).map(([k,l])=>[l,r.by[k]]),['주문 건수',r.orderCount],['예상 현금',s.expectedCash],['실제 현금',s.closingCash],['현금 차액',s.difference],['마감 담당자',s.closedBy]]),'text/csv')}
 });
 /* ===== Refund hub ===== */
 Screens.refunds={
   title:'환불',
   render(){const st=App.st('refunds');return html`<div class="screen"><div class="toolbar">${UI.seg('ref.t',st.t||'find',[['find','환불할 주문 찾기'],['hist','환불 내역']])}${(st.t||'find')==='find'?UI.search('주문번호, 상품명 검색','refunds:q',st.q):''}</div><div data-region="refunds-list">${this.list()}</div></div>`},
-  list(){const st=App.st('refunds');if((st.t||'find')==='hist'){const rs=Data.desc('refunds');return html`<div class="group">${rs.length?rs.slice(0,100).map(r=>html`<button class="li" ${UI.a('order.open',{id:r.orderId})}><div class="grow"><div class="t num">${r.orderNumber}</div><div class="s">${U.dt(r.createdAt)}${r.reason?`, ${r.reason}`:''}</div></div><span class="amt danger-t">-${won(r.totalAmount)}</span></button>`):UI.empty('undo','환불 내역이 없습니다','주문 상세에서 환불하면 기록됩니다.')}</div>`}
-    const q=(st.q||'').trim().toLowerCase();const os=Data.desc('orders').filter(o=>['paid','partial'].includes(o.paymentStatus)&&(!q||o.orderNumber.toLowerCase().includes(q)||o.items.some(i=>i.productNameSnapshot.toLowerCase().includes(q)))).slice(0,50);return html`<div class="group">${os.length?os.map(orderRow):UI.empty('receipt','환불할 수 있는 주문이 없습니다','결제 완료된 주문이 여기에 표시됩니다.')}</div>`}
+  list(){const st=App.st('refunds');if((st.t||'find')==='hist'){const rs=Data.desc('refunds');return html`<div class="group">${rs.length?rs.slice(0,100).map(r=>html`<button class="li" ${UI.a('order.open',{id:r.orderId})}><div class="grow"><div class="t num">${r.orderNumber}</div><div class="s">${U.dt(r.createdAt)}${r.reason?`, ${r.reason}`:''}</div></div><span class="amt danger-t">-${won(r.totalAmount)}</span></button>`):UI.empty('undo','환불 내역이 없어요','주문 상세에서 환불하면 기록돼요.')}</div>`}
+    const q=(st.q||'').trim().toLowerCase();const os=Data.desc('orders').filter(o=>['paid','partial'].includes(o.paymentStatus)&&(!q||o.orderNumber.toLowerCase().includes(q)||o.items.some(i=>i.productNameSnapshot.toLowerCase().includes(q)))).slice(0,50);return html`<div class="group">${os.length?os.map(orderRow):UI.empty('receipt','환불할 수 있는 주문이 없어요','결제 완료된 주문이 여기에 표시돼요.')}</div>`}
 };
 Actions['ref.t']=d=>{App.st('refunds').t=d.v;App.rerender()};
 /* ===== Customers ===== */
 Screens.customers={
   title:'고객',
   actions:()=>html`<button class="iconbtn" aria-label="고객 등록" ${UI.a('cust.edit')}>${ico('plus')}</button>`,
-  render(){const st=App.st('customers');return html`<div class="screen"><div class="banner info">${ico('info','s')}<span>고객 정보는 이 브라우저에만 저장됩니다. 체험 중에는 실제 개인정보를 입력하지 마세요.</span></div><div class="toolbar">${UI.search('이름, 연락처 검색','customers:q',st.q)}</div><div data-region="customers-list">${this.list()}</div></div>`},
-  list(){const st=App.st('customers'),q=(st.q||'').trim().toLowerCase();const cs=Data.active('customers').filter(c=>!q||c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));return html`<div class="group">${cs.length?cs.map(c=>html`<button class="li" ${UI.a('go',{to:'customer',id:c.id})}><span class="grow t trunc">${c.name}</span><span class="amt">${c.points.toLocaleString('ko-KR')}P</span></button>`):UI.empty('users','고객이 없습니다','고객을 등록하면 포인트를 쌓을 수 있습니다.',html`<button class="btn primary" ${UI.a('cust.edit')}>고객 등록</button>`)}</div>`}
+  render(){const st=App.st('customers');return html`<div class="screen"><div class="banner info">${ico('info','s')}<span>고객 정보는 이 브라우저에만 저장돼요. 체험 중에는 실제 개인정보를 입력하지 마세요.</span></div><div class="toolbar">${UI.search('이름, 연락처 검색','customers:q',st.q)}</div><div data-region="customers-list">${this.list()}</div></div>`},
+  list(){const st=App.st('customers'),q=(st.q||'').trim().toLowerCase();const cs=Data.active('customers').filter(c=>!q||c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'ko'));return html`<div class="group">${cs.length?cs.map(c=>html`<button class="li" ${UI.a('go',{to:'customer',id:c.id})}><span class="grow t trunc">${c.name}</span><span class="amt">${c.points.toLocaleString('ko-KR')}P</span></button>`):UI.empty('users','고객이 없어요','고객을 등록하면 포인트를 쌓을 수 있어요.',html`<button class="btn primary" ${UI.a('cust.edit')}>고객 등록</button>`)}</div>`}
 };
 Screens.customer={
   title:'고객 상세',
   actions:p=>html`<button class="iconbtn" aria-label="수정" ${UI.a('cust.edit',{id:p.id})}>${ico('edit')}</button>`,
-  render(p){const c=Data.get('customers',p.id);if(!c)return html`<div class="screen">${UI.empty('alert','고객을 찾을 수 없습니다','목록에서 다시 선택하세요.')}</div>`;const os=Data.desc('orders').filter(o=>o.customerId===c.id);const paid=os.filter(o=>o.paidTotal>0);const total=paid.reduce((a,o)=>a+o.paidTotal-o.refundedTotal,0);const pt=Data.desc('pointTransactions').filter(x=>x.customerId===c.id).slice(0,30);const L={EARN:'적립',USE:'사용',REFUND_USE_RESTORE:'환불로 사용 복구',REFUND_EARN_CANCEL:'환불로 적립 취소',ADJUST:'조정'};
+  render(p){const c=Data.get('customers',p.id);if(!c)return html`<div class="screen">${UI.empty('alert','고객을 찾을 수 없어요','목록에서 다시 선택하세요.')}</div>`;const os=Data.desc('orders').filter(o=>o.customerId===c.id);const paid=os.filter(o=>o.paidTotal>0);const total=paid.reduce((a,o)=>a+o.paidTotal-o.refundedTotal,0);const pt=Data.desc('pointTransactions').filter(x=>x.customerId===c.id).slice(0,30);const L={EARN:'적립',USE:'사용',REFUND_USE_RESTORE:'환불로 사용 복구',REFUND_EARN_CANCEL:'환불로 적립 취소',ADJUST:'조정'};
     return html`<div class="screen"><div class="title-m">${c.name}${c.deletedAt?html` <span class="badge">비활성</span>`:''}</div><div class="small muted">${c.phone||'연락처 없음'}</div>${c.memo?html`<p class="small" style="margin-top:6px">${c.memo}</p>`:''}<div class="ledger" style="margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr))">${UI.kpi('포인트',c.points.toLocaleString('ko-KR')+'P')}${UI.kpi('누적 구매액',won(total))}${UI.kpi('방문 횟수',paid.length+'회')}</div>
-    ${UI.sec('구매 이력','',html`<div class="group">${os.length?os.slice(0,30).map(orderRow):UI.empty('receipt','구매 이력이 없습니다','결제 시 고객을 선택하면 쌓입니다.')}</div>`)}${UI.sec('포인트 이력','',html`<div class="group">${pt.length?pt.map(x=>html`<div class="li"><div class="grow"><div class="t">${L[x.type]||x.type}</div><div class="s">${U.dt(x.createdAt)}, 잔액 ${x.balanceAfter.toLocaleString('ko-KR')}P</div></div><span class="amt ${x.delta<0?'danger-t':'ok-t'}">${x.delta>0?'+':''}${x.delta.toLocaleString('ko-KR')}</span></div>`):UI.empty('clock','포인트 이력이 없습니다','')}</div>`)}
+    ${UI.sec('구매 이력','',html`<div class="group">${os.length?os.slice(0,30).map(orderRow):UI.empty('receipt','구매 이력이 없어요','결제 시 고객을 선택하면 쌓여요.')}</div>`)}${UI.sec('포인트 이력','',html`<div class="group">${pt.length?pt.map(x=>html`<div class="li"><div class="grow"><div class="t">${L[x.type]||x.type}</div><div class="s">${U.dt(x.createdAt)}, 잔액 ${x.balanceAfter.toLocaleString('ko-KR')}P</div></div><span class="amt ${x.delta<0?'danger-t':'ok-t'}">${x.delta>0?'+':''}${x.delta.toLocaleString('ko-KR')}</span></div>`):UI.empty('clock','포인트 이력이 없어요','')}</div>`)}
     ${c.deletedAt?'':html`<button class="btn danger-soft block" style="margin-top:16px" ${UI.a('cust.del',{id:c.id})}>고객 비활성화</button>`}</div>`}
 };
 Object.assign(Actions,{
-  'cust.edit':d=>{const c=d.id&&Data.get('customers',d.id);Form.open({title:c?'고객 수정':'고객 등록',fields:[{name:'name',label:'이름',required:true,max:30},{name:'phone',label:'연락처 (선택)',max:20},{name:'memo',label:'메모',type:'textarea',max:200}],values:c||{},async onSubmit(v){await PeopleService.saveCustomer({...v,id:c&&c.id});Toast.ok('고객을 저장했습니다')}})},
-  'cust.del':async d=>{if(await Dialog.confirm({title:'고객을 비활성화할까요?',text:'구매 이력은 유지되고 목록에서만 숨겨집니다.',ok:'비활성화',danger:true})){await PeopleService.removeCustomer(d.id);Nav.pop()}}
+  'cust.edit':d=>{const c=d.id&&Data.get('customers',d.id);Form.open({title:c?'고객 수정':'고객 등록',fields:[{name:'name',label:'이름',required:true,max:30},{name:'phone',label:'연락처 (선택)',max:20},{name:'memo',label:'메모',type:'textarea',max:200}],values:c||{},async onSubmit(v){await PeopleService.saveCustomer({...v,id:c&&c.id});Toast.ok('고객을 저장했어요')}})},
+  'cust.del':async d=>{if(await Dialog.confirm({title:'고객을 비활성화할까요?',text:'구매 이력은 유지되고 목록에서만 숨겨져요.',ok:'비활성화',danger:true})){await PeopleService.removeCustomer(d.id);Nav.pop()}}
 });
 /* ===== Employees, Activity ===== */
 Screens.employees={
   title:'직원',
   actions:()=>html`<button class="iconbtn" aria-label="직원 등록" ${UI.a('emp.edit')}>${ico('plus')}</button>`,
-  render(){const es=Data.active('employees');const cur=App.empId();return html`<div class="screen"><div class="banner warn">${ico('alert','s')}<span>역할은 화면 메뉴를 구분할 뿐 보안 기능이 아닙니다. 서버 인증이 없어 데이터를 보호하지 못합니다.</span></div><div class="group">${es.map(e=>html`<button class="li" ${UI.a('emp.edit',{id:e.id})}><div class="grow"><div class="t">${e.name}${e.id===cur?html` <span class="badge info">현재 작업자</span>`:''}</div><div class="s">${C.ROLES[e.role]}, ${e.active?(e.onDuty?'근무 중':'근무 전'):'비활성'}</div></div>${ico('chev','s')}</button>`)}</div></div>`}
+  render(){const es=Data.active('employees');const cur=App.empId();return html`<div class="screen"><div class="banner warn">${ico('alert','s')}<span>역할은 화면 메뉴를 구분할 뿐 보안 기능이 아니에요. 서버 인증이 없어 데이터를 보호하지 못해요.</span></div><div class="group">${es.map(e=>html`<button class="li" ${UI.a('emp.edit',{id:e.id})}><div class="grow"><div class="t">${e.name}${e.id===cur?html` <span class="badge info">현재 작업자</span>`:''}</div><div class="s">${C.ROLES[e.role]}, ${e.active?(e.onDuty?'근무 중':'근무 전'):'비활성'}</div></div>${ico('chev','s')}</button>`)}</div></div>`}
 };
 Object.assign(Actions,{
-  'emp.edit':d=>{if(!App.can('employees'))return App.deny();const e=d.id&&Data.get('employees',d.id);Form.open({title:e?'직원 수정':'직원 등록',fields:[{name:'name',label:'이름',required:true,max:30},{name:'role',label:'역할',type:'select',options:Object.entries(C.ROLES)},{name:'active',label:'활성 상태',type:'switch'},{name:'onDuty',label:'근무 중',type:'switch'}],values:e||{role:'staff',active:true},async onSubmit(v){await PeopleService.saveEmployee({...v,id:e&&e.id});Toast.ok('직원을 저장했습니다')}})},
-  'emp.switch':()=>{const es=Data.active('employees').filter(e=>e.active);Sheet.open({key:'empsw',title:'작업자 변경',guard:false,body:html`<div class="group">${es.map(e=>html`<button class="li" ${UI.a('emp.use',{id:e.id})}><span class="grow t">${e.name}</span><span class="small muted">${C.ROLES[e.role]}</span></button>`)}</div><p class="xs muted" style="margin-top:10px">PIN이나 로그인 없이 바꿀 수 있는 기록용 구분입니다.</p>`})},
-  'emp.use':async d=>{App.setEmp(d.id);await Sheet.close(true);App.rerender();Toast.ok('작업자를 변경했습니다')}
+  'emp.edit':d=>{if(!App.can('employees'))return App.deny();const e=d.id&&Data.get('employees',d.id);Form.open({title:e?'직원 수정':'직원 등록',fields:[{name:'name',label:'이름',required:true,max:30},{name:'role',label:'역할',type:'select',options:Object.entries(C.ROLES)},{name:'active',label:'활성 상태',type:'switch'},{name:'onDuty',label:'근무 중',type:'switch'}],values:e||{role:'staff',active:true},async onSubmit(v){await PeopleService.saveEmployee({...v,id:e&&e.id});Toast.ok('직원을 저장했어요')}})},
+  'emp.switch':()=>{const es=Data.active('employees').filter(e=>e.active);Sheet.open({key:'empsw',title:'작업자 변경',guard:false,body:html`<div class="group">${es.map(e=>html`<button class="li" ${UI.a('emp.use',{id:e.id})}><span class="grow t">${e.name}</span><span class="small muted">${C.ROLES[e.role]}</span></button>`)}</div><p class="xs muted" style="margin-top:10px">PIN이나 로그인 없이 바꿀 수 있는 기록용 구분이에요.</p>`})},
+  'emp.use':async d=>{App.setEmp(d.id);await Sheet.close(true);App.rerender();Toast.ok('작업자를 변경했어요')}
 });
 Screens.activity={
   title:'활동 기록',
-  render(){const st=App.st('activity'),lim=st.limit||50,ls=Data.desc('auditLogs');return html`<div class="screen"><div class="group">${ls.length?ls.slice(0,lim).map(l=>html`<div class="li"><div class="grow"><div class="small">${l.text}</div><div class="xs muted">${U.dtFull(l.createdAt)}</div></div></div>`):UI.empty('clock','활동 기록이 없습니다','상품 등록, 판매, 환불이 기록됩니다.')}${UI.more('act.more',lim,ls.length)}</div></div>`}
+  render(){const st=App.st('activity'),lim=st.limit||50,ls=Data.desc('auditLogs');return html`<div class="screen"><div class="group">${ls.length?ls.slice(0,lim).map(l=>html`<div class="li"><div class="grow"><div class="small">${l.text}</div><div class="xs muted">${U.dtFull(l.createdAt)}</div></div></div>`):UI.empty('clock','활동 기록이 없어요','상품 등록, 판매, 환불이 기록돼요.')}${UI.more('act.more',lim,ls.length)}</div></div>`}
 };
 Actions['act.more']=()=>{const s=App.st('activity');s.limit=(s.limit||50)+50;App.rerender()};
 /* ===== Settings ===== */
@@ -1652,9 +1653,9 @@ Object.assign(Actions,{
   'set.ui':async d=>{const[k,v]=d.v.split(':');await App.saveSettings({[k]:v})},
   'set.motion':async(d,el)=>{await App.saveSettings({reduceMotion:el.checked})},
   'set.tables':async(d,el)=>{if(!App.can('settings')){el.checked=!el.checked;return App.deny()}await App.saveSettings({tablesEnabled:el.checked})},
-  'set.store':()=>{if(!App.can('settings'))return App.deny();const st=Data.get('stores',C.STORE_ID);Form.open({title:'매장 정보',fields:[{name:'name',label:'매장명',required:true,max:40},{name:'industry',label:'업종',type:'select',options:Object.entries(C.INDUSTRY)}],values:st,async onSubmit(v){await DB.tx(['stores','settings','auditLogs'],async ctx=>{const x=await ctx.get('stores',C.STORE_ID);x.name=V.text(v.name,'매장명',40);x.industry=v.industry;await ctx.put('stores',touch(x));const s=await ctx.get('settings','main');s.industry=v.industry;await ctx.put('settings',touch(s));await audit(ctx,'SETTINGS','매장 정보 변경')});Toast.ok('저장했습니다')}})},
-  'set.biz':()=>{if(!App.can('settings'))return App.deny();const s=App.settings();Form.open({title:'세금과 판매 정책',intro:html`<p class="small muted" style="margin-bottom:10px">바꿔도 이미 생성된 주문의 금액은 변하지 않습니다.</p>`,fields:[{name:'taxInclusive',label:'가격에 세금 포함',type:'switch'},{name:'taxRate',label:'기본 세율 (%)',type:'pct',required:true},{name:'stockPolicy',label:'재고 부족 시',type:'select',options:[['block','판매 차단'],['warn','경고 후 판매 허용']]},{name:'pointRate',label:'포인트 적립률 (%)',type:'pct',required:true},{name:'autoComplete',label:'결제 시 바로 전달 완료 (기본값)',type:'switch'}],values:{...s,taxRate:s.taxRateBp/100,pointRate:s.pointRateBp/100},async onSubmit(v){const t=U.parsePct(v.taxRate),p=U.parsePct(v.pointRate);if(t>10000||p>10000)throw new UserError('비율은 100 이하로 입력하세요.');await App.saveSettings({taxInclusive:v.taxInclusive,taxRateBp:t,pointRateBp:p,stockPolicy:v.stockPolicy,autoComplete:v.autoComplete});Toast.ok('저장했습니다')}})},
-  'set.order':()=>{if(!App.can('settings'))return App.deny();const s=App.settings();Form.open({title:'주문번호와 영수증',fields:[{name:'orderNumberRule',label:'주문번호 규칙',type:'select',options:[['daily','날짜별 일련번호 (261109-001)'],['seq','연속 번호 (00001)']]},{name:'orderPrefix',label:'주문번호 앞글자',max:6},{name:'dayStartHour',label:'영업일 기준 시간 (0~23시)',type:'num',required:true,hint:'새벽 영업이 있다면 예: 5시로 두면 5시 이전 매출은 전날로 집계됩니다.'},{name:'receiptNote',label:'영수증 문구',max:100}],values:s,async onSubmit(v){const h=U.parseInt(v.dayStartHour);if(!(h>=0&&h<=23))throw new UserError('영업일 기준 시간은 0~23 사이로 입력하세요.');await App.saveSettings({orderNumberRule:v.orderNumberRule,orderPrefix:v.orderPrefix,dayStartHour:h,receiptNote:v.receiptNote});Toast.ok('저장했습니다')}})}
+  'set.store':()=>{if(!App.can('settings'))return App.deny();const st=Data.get('stores',C.STORE_ID);Form.open({title:'매장 정보',fields:[{name:'name',label:'매장명',required:true,max:40},{name:'industry',label:'업종',type:'select',options:Object.entries(C.INDUSTRY)}],values:st,async onSubmit(v){await DB.tx(['stores','settings','auditLogs'],async ctx=>{const x=await ctx.get('stores',C.STORE_ID);x.name=V.text(v.name,'매장명',40);x.industry=v.industry;await ctx.put('stores',touch(x));const s=await ctx.get('settings','main');s.industry=v.industry;await ctx.put('settings',touch(s));await audit(ctx,'SETTINGS','매장 정보 변경')});Toast.ok('저장했어요')}})},
+  'set.biz':()=>{if(!App.can('settings'))return App.deny();const s=App.settings();Form.open({title:'세금과 판매 정책',intro:html`<p class="small muted" style="margin-bottom:10px">바꿔도 이미 생성된 주문의 금액은 변하지 않아요.</p>`,fields:[{name:'taxInclusive',label:'가격에 세금 포함',type:'switch'},{name:'taxRate',label:'기본 세율 (%)',type:'pct',required:true},{name:'stockPolicy',label:'재고 부족 시',type:'select',options:[['block','판매 차단'],['warn','경고 후 판매 허용']]},{name:'pointRate',label:'포인트 적립률 (%)',type:'pct',required:true},{name:'autoComplete',label:'결제 시 바로 전달 완료 (기본값)',type:'switch'}],values:{...s,taxRate:s.taxRateBp/100,pointRate:s.pointRateBp/100},async onSubmit(v){const t=U.parsePct(v.taxRate),p=U.parsePct(v.pointRate);if(t>10000||p>10000)throw new UserError('비율은 100 이하로 입력하세요.');await App.saveSettings({taxInclusive:v.taxInclusive,taxRateBp:t,pointRateBp:p,stockPolicy:v.stockPolicy,autoComplete:v.autoComplete});Toast.ok('저장했어요')}})},
+  'set.order':()=>{if(!App.can('settings'))return App.deny();const s=App.settings();Form.open({title:'주문번호와 영수증',fields:[{name:'orderNumberRule',label:'주문번호 규칙',type:'select',options:[['daily','날짜별 일련번호 (261109-001)'],['seq','연속 번호 (00001)']]},{name:'orderPrefix',label:'주문번호 앞글자',max:6},{name:'dayStartHour',label:'영업일 기준 시간 (0~23시)',type:'num',required:true,hint:'새벽 영업이 있다면 예: 5시로 두면 5시 이전 매출은 전날로 집계돼요.'},{name:'receiptNote',label:'영수증 문구',max:100}],values:s,async onSubmit(v){const h=U.parseInt(v.dayStartHour);if(!(h>=0&&h<=23))throw new UserError('영업일 기준 시간은 0~23 사이로 입력하세요.');await App.saveSettings({orderNumberRule:v.orderNumberRule,orderPrefix:v.orderPrefix,dayStartHour:h,receiptNote:v.receiptNote});Toast.ok('저장했어요')}})}
 });
 
 /* ===== 19. Backup Manager, Integrity, Files, Sample ===== */
@@ -1662,14 +1663,14 @@ const Files={
   /* Share sheet → download → copyable text, in that order. Never claims success it can't know. */
   async save(name,text,mime){
     try{if(DB.caps.share&&typeof File==='function'&&navigator.canShare){const f=new File([text],name,{type:mime});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}}catch(e){if(e.name==='AbortError')return;Log.add('공유 실패: '+e.message)}
-    if(DB.caps.blob){try{const u=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);Toast.show('다운로드를 시작했습니다. 파일이 없다면 텍스트 복사를 사용하세요.','ok');Files.lastText={name,text};return}catch(e){Log.add('다운로드 실패: '+e.message)}}
+    if(DB.caps.blob){try{const u=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);Toast.show('다운로드를 시작했어요. 파일이 없다면 텍스트 복사를 사용하세요.','ok');Files.lastText={name,text};return}catch(e){Log.add('다운로드 실패: '+e.message)}}
     this.textSheet(name,text)},
-  textSheet(name,text){Sheet.open({key:'txt',title:'텍스트로 저장',guard:false,body:html`<p class="small muted" style="margin-bottom:8px">파일 저장이 제한된 환경입니다. 아래 내용을 복사해 안전한 곳에 붙여 넣으세요.</p><textarea class="input" style="height:40vh;font-size:12px" readonly data-copytext>${text}</textarea>`,foot:html`<button class="btn primary block" ${UI.a('txt.copy')}>복사</button>`})},
+  textSheet(name,text){Sheet.open({key:'txt',title:'텍스트로 저장',guard:false,body:html`<p class="small muted" style="margin-bottom:8px">파일 저장이 제한된 환경이에요. 아래 내용을 복사해 안전한 곳에 붙여 넣으세요.</p><textarea class="input" style="height:40vh;font-size:12px" readonly data-copytext>${text}</textarea>`,foot:html`<button class="btn primary block" ${UI.a('txt.copy')}>복사</button>`})},
   async copy(text,el){try{if(DB.caps.clipboard){await navigator.clipboard.writeText(text);return true}}catch(e){}
     try{const t=el||document.createElement('textarea');if(!el){t.value=text;document.body.append(t)}t.select();t.setSelectionRange(0,t.value.length);const ok=document.execCommand('copy');if(!el)t.remove();return ok}catch(e){return false}},
-  thumb(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new UserError('이미지를 읽지 못했습니다.'));r.onload=()=>{const i=new Image();i.onerror=()=>rej(new UserError('지원하지 않는 이미지입니다.'));i.onload=()=>{const m=240,k=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(file)})}
+  thumb(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new UserError('이미지를 읽지 못했어요.'));r.onload=()=>{const i=new Image();i.onerror=()=>rej(new UserError('지원하지 않는 이미지예요.'));i.onload=()=>{const m=240,k=Math.min(1,m/Math.max(i.width,i.height));const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(file)})}
 };
-Actions['txt.copy']=async()=>{const el=Sheet.top().el.querySelector('[data-copytext]');const ok=await Files.copy(el.value,el);ok?Toast.ok('복사했습니다'):Toast.err('자동 복사가 막혀 있습니다. 직접 선택해 복사하세요.')};
+Actions['txt.copy']=async()=>{const el=Sheet.top().el.querySelector('[data-copytext]');const ok=await Files.copy(el.value,el);ok?Toast.ok('복사했어요'):Toast.err('자동 복사가 막혀 있어요. 직접 선택해 복사하세요.')};
 const Integrity={
   /* Works on any dump, so restore can check a backup before touching live data. */
   check(d){const issues=[],a=(s,m)=>issues.push({level:s,msg:m});
@@ -1688,7 +1689,7 @@ const Integrity={
     d.productVariants.forEach(v=>{if((led.get(v.id)||0)!==v.stock){const p=products.get(v.productId);a('err',`재고 불일치: ${p?p.name:v.id} (현재 ${v.stock}, 원장 ${led.get(v.id)||0})`)}if(!products.has(v.productId))a('warn','재고 항목의 상품 없음: '+v.id)});
     d.customers.forEach(c=>{const t=d.pointTransactions.filter(x=>x.customerId===c.id).reduce((x,y)=>x+y.delta,0);if(t!==c.points)a('err',`포인트 불일치: ${c.name} (잔액 ${c.points}, 이력 ${t})`)});
     d.businessSessions.forEach(s=>{if(s.status==='closed'&&s.difference!==s.closingCash-s.expectedCash)a('err','정산 차액 불일치: '+s.id)});
-    if(d.businessSessions.filter(s=>s.status==='open').length>1)a('err','영업 중 세션이 2개 이상입니다');
+    if(d.businessSessions.filter(s=>s.status==='open').length>1)a('err','영업 중 세션이 2개 이상이에요');
     return issues}
 };
 const Backup={
@@ -1696,12 +1697,12 @@ const Backup={
   json(){return JSON.stringify(this.build())},
   validate(text){
     const steps=[],step=(n,ok,msg)=>{steps.push({n,ok,msg});return ok};const res={ok:false,steps};
-    let j;try{j=JSON.parse(text);step('JSON 파싱',true)}catch(e){step('JSON 파싱',false,'올바른 JSON이 아닙니다.');return res}
-    if(!step('백업 형식',!!j&&typeof j==='object'&&j.appName===C.APP&&C.STORES.every(s=>Array.isArray(j[s])),'SERVIQ 백업 형식이 아니거나 데이터 항목이 빠져 있습니다.'))return res;
-    if(!step('스키마 버전',j.schemaVersion===C.SCHEMA,`지원하지 않는 스키마 버전입니다 (백업 ${j.schemaVersion}, 앱 ${C.SCHEMA}).`))return res;
+    let j;try{j=JSON.parse(text);step('JSON 파싱',true)}catch(e){step('JSON 파싱',false,'올바른 JSON이 아니에요.');return res}
+    if(!step('백업 형식',!!j&&typeof j==='object'&&j.appName===C.APP&&C.STORES.every(s=>Array.isArray(j[s])),'SERVIQ 백업 형식이 아니거나 데이터 항목이 빠져 있어요.'))return res;
+    if(!step('스키마 버전',j.schemaVersion===C.SCHEMA,`지원하지 않는 스키마 버전이에요 (백업 ${j.schemaVersion}, 앱 ${C.SCHEMA}).`))return res;
     let bad='';for(const s of C.STORES){const seen=new Set();for(const r of j[s]){if(!r||typeof r!=='object'||typeof r.id!=='string'||!r.id){bad=s+': id가 없는 레코드';break}if(seen.has(r.id)){bad=s+': 중복 id '+r.id;break}seen.add(r.id)}if(bad)break}
-    if(!step('데이터 관계',!bad&&j.settings.some(x=>x.id==='main'),bad||'매장 설정이 없습니다.'))return res;
-    let issues;try{issues=Integrity.check(j)}catch(e){step('금액 검사',false,'데이터 구조가 손상되었습니다: '+e.message);return res}
+    if(!step('데이터 관계',!bad&&j.settings.some(x=>x.id==='main'),bad||'매장 설정이 없어요.'))return res;
+    let issues;try{issues=Integrity.check(j)}catch(e){step('금액 검사',false,'데이터 구조가 손상됐어요: '+e.message);return res}
     const errs=issues.filter(i=>i.level==='err');if(!step('주문·결제·환불 금액',!errs.length,errs.slice(0,3).map(x=>x.msg).join(' / ')+(errs.length>3?` 외 ${errs.length-3}건`:'')))return res;
     res.ok=true;res.data=j;res.preview={exportedAt:j.exportedAt,appVersion:j.appVersion,counts:Object.fromEntries(C.STORES.map(s=>[s,j[s].length]))};return res},
   /* One transaction: if anything fails, the current data stays untouched. */
@@ -1730,12 +1731,12 @@ const SampleData={
 };
 Screens.backup={
   title:'백업·복원',
-  render(){const n=Data.list('orders').length;return html`<div class="screen"><div class="banner ${DB.mode==='idb'?'info':'warn'}">${ico(DB.mode==='idb'?'info':'alert','s')}<span>데이터는 이 브라우저에만 있습니다. 앱을 지우거나 저장 출처(주소, 미리보기 앱)가 바뀌면 사라지거나 보이지 않으니 정기적으로 백업하세요.</span></div>
+  render(){const n=Data.list('orders').length;return html`<div class="screen"><div class="banner ${DB.mode==='idb'?'info':'warn'}">${ico(DB.mode==='idb'?'info':'alert','s')}<span>데이터는 이 브라우저에만 있어요. 앱을 지우거나 저장 출처(주소, 미리보기 앱)가 바뀌면 사라지거나 보이지 않으니 정기적으로 백업하세요.</span></div>
     ${UI.sec('백업','',html`<div class="group"><button class="li" ${UI.a('bk.file')}><div class="grow"><div class="t">JSON 파일로 백업</div><div class="s">주문 ${n}건 포함, 공유 또는 다운로드</div></div>${ico('share','s')}</button><button class="li" ${UI.a('bk.text')}><div class="grow"><div class="t">JSON 텍스트로 복사</div><div class="s">파일 저장이 막힌 앱에서 사용</div></div>${ico('copy','s')}</button></div>`)}
     ${UI.sec('복원','',html`<div class="stack"><div class="field"><label>백업 파일 선택</label><input class="input" type="file" accept=".json,application/json,text/plain" data-change="bk.pick" aria-label="백업 파일" style="padding:9px;font-size:13px"></div><div class="field"><label>또는 JSON 붙여넣기</label><textarea class="input" data-restore-text style="font-size:13px" placeholder="{ &quot;appName&quot;: &quot;SERVIQ&quot;, ... }"></textarea></div><button class="btn soft block" ${UI.a('bk.check')}>백업 내용 검사</button></div>`)}
     ${UI.sec('CSV 내보내기','',html`<div class="group">${[['orders','주문'],['products','상품'],['inventory','재고 이력']].map(([k,l])=>html`<button class="li" ${UI.a('csv',{k})}><span class="grow t">${l} CSV</span>${ico('share','s')}</button>`)}</div>`)}
-    ${UI.sec('샘플 데이터','',html`<div class="group">${SampleData.has()?html`<button class="li" ${UI.a('sample.rm')}><div class="grow"><div class="t">샘플 데이터 제거</div><div class="s">[샘플] 항목만 지웁니다. 직접 입력한 데이터는 유지됩니다.</div></div></button>`:html`<button class="li" ${UI.a('sample.add')}><div class="grow"><div class="t">샘플 데이터 추가</div><div class="s">최근 7일 가상 주문을 만들어 화면을 둘러봅니다.</div></div></button>`}</div>`)}
-    ${UI.sec('관리','',html`<div class="group"><button class="li" ${UI.a('integrity')}><div class="grow"><div class="t">데이터 무결성 검사</div><div class="s">주문, 결제, 환불, 재고 원장, 포인트를 대조합니다.</div></div></button><button class="li" ${UI.a('reset')}><span class="grow t danger-t">데이터 초기화</span></button></div>`)}</div>`}
+    ${UI.sec('샘플 데이터','',html`<div class="group">${SampleData.has()?html`<button class="li" ${UI.a('sample.rm')}><div class="grow"><div class="t">샘플 데이터 제거</div><div class="s">[샘플] 항목만 지워요. 직접 입력한 데이터는 유지돼요.</div></div></button>`:html`<button class="li" ${UI.a('sample.add')}><div class="grow"><div class="t">샘플 데이터 추가</div><div class="s">최근 7일 가상 주문을 만들어 화면을 둘러봐요.</div></div></button>`}</div>`)}
+    ${UI.sec('관리','',html`<div class="group"><button class="li" ${UI.a('integrity')}><div class="grow"><div class="t">데이터 무결성 검사</div><div class="s">주문, 결제, 환불, 재고 원장, 포인트를 대조해요.</div></div></button><button class="li" ${UI.a('reset')}><span class="grow t danger-t">데이터 초기화</span></button></div>`)}</div>`}
 };
 Object.assign(Actions,{
   'bk.file':()=>Files.save(`serviq-backup-${U.dateKey(Date.now())}.json`,Backup.json(),'application/json'),
@@ -1743,45 +1744,45 @@ Object.assign(Actions,{
   'bk.pick':async(d,el)=>{const f=el.files[0];if(!f)return;const t=await f.text();Restore.check(t);el.value=''},
   'bk.check':()=>{const t=document.querySelector('[data-restore-text]').value.trim();if(!t){Toast.err('백업 파일을 고르거나 JSON을 붙여 넣으세요.');return}Restore.check(t)},
   'restore.go':async()=>{const s=Sheet.top();const r=s.state.r;
-    if(!await Dialog.typed({title:'현재 데이터를 교체할까요?',text:'지금 데이터는 모두 백업 내용으로 바뀝니다. 먼저 현재 데이터를 백업하세요. 계속하려면 "복원"을 입력하세요.',word:'복원',ok:'복원 실행'}))return;
+    if(!await Dialog.typed({title:'현재 데이터를 교체할까요?',text:'지금 데이터는 모두 백업 내용으로 바뀌어요. 먼저 현재 데이터를 백업하세요. 계속하려면 "복원"을 입력하세요.',word:'복원',ok:'복원 실행'}))return;
     await Backup.apply(r.data);const iss=Integrity.check(Data.dump()).filter(i=>i.level==='err');await Sheet.closeAll(true);App.applyUI();App.rerender();
-    iss.length?Toast.err(`복원했지만 검증 오류 ${iss.length}건이 있습니다. 진단을 확인하세요.`):Toast.ok('복원을 마치고 검증했습니다')},
+    iss.length?Toast.err(`복원했지만 검증 오류 ${iss.length}건이 있어요. 진단을 확인하세요.`):Toast.ok('복원을 마치고 검증했어요')},
   'bk.now':()=>Files.save(`serviq-backup-before-restore-${U.dateKey(Date.now())}.json`,Backup.json(),'application/json'),
   csv:d=>{let name,rows;
     if(d.k==='orders'){name='orders';rows=[['주문번호','주문시각','유형','결제상태','처리상태','상품금액','할인','세금','결제금액','환불'],...Data.desc('orders').map(o=>[o.orderNumber,U.dtFull(o.createdAt),C.ORDER_TYPES[o.orderType],C.PAY[o.paymentStatus],C.FUL[o.fulfillmentStatus],o.subtotal,o.discountTotal,o.taxTotal,o.grandTotal,o.refundedTotal])]}
     else if(d.k==='products'){name='products';rows=[['상품명','종류','판매가','원가','SKU','바코드','재고','상태'],...Data.list('products').map(p=>[p.name,C.PTYPE[p.type],p.price,p.cost??'',p.sku,p.barcode,p.trackStock?CatalogService.stockOf(p.id):'',p.deletedAt?'보관':p.active?'판매 중':'판매 중지'])]}
     else{name='inventory';rows=[['시각','상품','사유','증감','처리 후'],...Data.desc('inventoryMovements').map(m=>{const p=Data.get('products',m.productId);return[U.dtFull(m.createdAt),p?p.name:m.productId,C.MOVE[m.reason]||m.reason,m.quantityDelta,m.stockAfter]})]}
     return Files.save(`serviq-${name}-${U.dateKey(Date.now())}.csv`,U.csv(rows),'text/csv')},
-  'sample.add':async()=>{if(!await Dialog.confirm({title:'샘플 데이터를 추가할까요?',text:'[샘플] 표시가 붙은 상품, 고객, 주문 46건이 생성되어 매출과 분석에 함께 집계됩니다. 나중에 한 번에 제거할 수 있습니다.',ok:'샘플 추가'}))return;Toast.show('샘플 데이터를 만드는 중입니다');await SampleData.add();Toast.ok('샘플 데이터를 추가했습니다')},
-  'sample.rm':async()=>{if(!await Dialog.confirm({title:'샘플 데이터를 제거할까요?',text:'[샘플] 항목과 관련 주문·재고 이력만 삭제합니다.',ok:'제거',danger:true}))return;await SampleData.remove();Toast.ok('샘플 데이터를 제거했습니다')},
-  integrity:()=>{const iss=Integrity.check(Data.dump());Sheet.open({key:'integ',title:'무결성 검사 결과',guard:false,body:iss.length?html`<div class="group">${iss.slice(0,100).map(i=>html`<div class="li">${badge(i.level==='err'?'cancelled':'unpaid',i.level==='err'?'오류':'주의')}<span class="grow small">${i.msg}</span></div>`)}</div>`:UI.empty('check','문제를 찾지 못했습니다','주문, 결제, 환불, 재고 원장, 포인트가 서로 일치합니다.')})},
-  reset:async()=>{if(!App.can('data'))return App.deny();if(!await Dialog.typed({title:'모든 데이터를 삭제할까요?',text:'되돌릴 수 없습니다. 먼저 백업하세요. 계속하려면 "초기화"를 입력하세요.',word:'초기화',ok:'전체 삭제'}))return;await DB.tx(C.STORES,async ctx=>{for(const s of C.STORES)await ctx.clear(s)});try{localStorage.removeItem(C.LS_CART);localStorage.removeItem(C.LS_UI)}catch(e){}Cart.lines=[];Toast.ok('데이터를 초기화했습니다');App.start()}
+  'sample.add':async()=>{if(!await Dialog.confirm({title:'샘플 데이터를 추가할까요?',text:'[샘플] 표시가 붙은 상품, 고객, 주문 46건이 생성되어 매출과 분석에 함께 집계돼요. 나중에 한 번에 제거할 수 있어요.',ok:'샘플 추가'}))return;Toast.show('샘플 데이터를 만드는 중이에요');await SampleData.add();Toast.ok('샘플 데이터를 추가했어요')},
+  'sample.rm':async()=>{if(!await Dialog.confirm({title:'샘플 데이터를 제거할까요?',text:'[샘플] 항목과 관련 주문·재고 이력만 삭제해요.',ok:'제거',danger:true}))return;await SampleData.remove();Toast.ok('샘플 데이터를 제거했어요')},
+  integrity:()=>{const iss=Integrity.check(Data.dump());Sheet.open({key:'integ',title:'무결성 검사 결과',guard:false,body:iss.length?html`<div class="group">${iss.slice(0,100).map(i=>html`<div class="li">${badge(i.level==='err'?'cancelled':'unpaid',i.level==='err'?'오류':'주의')}<span class="grow small">${i.msg}</span></div>`)}</div>`:UI.empty('check','문제를 찾지 못했어요','주문, 결제, 환불, 재고 원장, 포인트가 서로 일치해요.')})},
+  reset:async()=>{if(!App.can('data'))return App.deny();if(!await Dialog.typed({title:'모든 데이터를 삭제할까요?',text:'되돌릴 수 없어요. 먼저 백업하세요. 계속하려면 "초기화"를 입력하세요.',word:'초기화',ok:'전체 삭제'}))return;await DB.tx(C.STORES,async ctx=>{for(const s of C.STORES)await ctx.clear(s)});try{localStorage.removeItem(C.LS_CART);localStorage.removeItem(C.LS_UI)}catch(e){}Cart.lines=[];Toast.ok('데이터를 초기화했어요');App.start()}
 });
-const Restore={check(text){const r=Backup.validate(text);Sheet.open({key:'restore',title:'복원 미리보기',guard:false,state:{r},body:html`<div class="stack-l"><div class="group">${r.steps.map(s=>html`<div class="li">${badge(s.ok?'paid':'cancelled',s.ok?'통과':'실패')}<div class="grow"><div class="t">${s.n}</div>${s.ok?'':html`<div class="s danger-t">${s.msg}</div>`}</div></div>`)}</div>${r.ok?html`<div><div class="small muted">백업 시각 ${r.preview.exportedAt}, 앱 ${r.preview.appVersion}</div><div class="group" style="margin-top:6px">${[['products','상품'],['orders','주문'],['payments','결제'],['refunds','환불'],['inventoryMovements','재고 이력'],['customers','고객'],['businessSessions','영업 세션']].map(([k,l])=>html`<div class="li"><span class="grow">${l}</span><span class="amt">${r.preview.counts[k]}건</span></div>`)}</div><div class="banner warn" style="margin-top:10px">${ico('alert','s')}<span>복원하면 현재 데이터는 모두 교체됩니다.</span></div><button class="btn block" ${UI.a('bk.now')}>현재 데이터 먼저 백업</button></div>`:html`<div class="banner err">${ico('alert','s')}<span>복원을 중단했습니다. 현재 데이터는 바뀌지 않았습니다.</span></div>`}</div>`,foot:r.ok?html`<button class="btn danger lg block" ${UI.a('restore.go')}>복원 실행</button>`:null})}};
+const Restore={check(text){const r=Backup.validate(text);Sheet.open({key:'restore',title:'복원 미리보기',guard:false,state:{r},body:html`<div class="stack-l"><div class="group">${r.steps.map(s=>html`<div class="li">${badge(s.ok?'paid':'cancelled',s.ok?'통과':'실패')}<div class="grow"><div class="t">${s.n}</div>${s.ok?'':html`<div class="s danger-t">${s.msg}</div>`}</div></div>`)}</div>${r.ok?html`<div><div class="small muted">백업 시각 ${r.preview.exportedAt}, 앱 ${r.preview.appVersion}</div><div class="group" style="margin-top:6px">${[['products','상품'],['orders','주문'],['payments','결제'],['refunds','환불'],['inventoryMovements','재고 이력'],['customers','고객'],['businessSessions','영업 세션']].map(([k,l])=>html`<div class="li"><span class="grow">${l}</span><span class="amt">${r.preview.counts[k]}건</span></div>`)}</div><div class="banner warn" style="margin-top:10px">${ico('alert','s')}<span>복원하면 현재 데이터는 모두 교체돼요.</span></div><button class="btn block" ${UI.a('bk.now')}>현재 데이터 먼저 백업</button></div>`:html`<div class="banner err">${ico('alert','s')}<span>복원을 중단했어요. 현재 데이터는 바뀌지 않았어요.</span></div>`}</div>`,foot:r.ok?html`<button class="btn danger lg block" ${UI.a('restore.go')}>복원 실행</button>`:null})}};
 /* ===== Help, Diagnostics ===== */
 Screens.help={
   title:'도움말',
   render(){return html`<div class="screen stack-l"><button class="btn soft block" ${UI.a('onb.tour')}>처음 안내 다시 보기</button>
-  ${[['이 앱이 하는 일','주문, 결제 기록, 재고, 환불, 정산을 이 브라우저에서 관리합니다. 서버로 전송되는 데이터는 없습니다.'],['결제는 기록입니다','현금·카드·이체·간편결제는 외부에서 일어난 결제의 기록입니다. SERVIQ는 카드를 승인하거나 돈을 옮기지 않습니다.'],['금액과 세금 계산','모든 금액은 원 단위 정수입니다. 상품별 할인, 주문 할인, 포인트 순서로 적용하며, 나눌 때 생기는 1원 단위 차이는 최대 잔여법으로 배분합니다. 세금 포함 가격은 세금 = 결제액 × 세율 ÷ (100 + 세율), 세금 별도 가격은 세금 = 공급가 × 세율 ÷ 100이고, 상품 줄마다 반올림(0.5 올림)합니다.'],['매출 용어','총매출은 결제 기록의 합계, 순매출은 총매출에서 환불을 뺀 금액입니다. 세금을 포함한 금액입니다.'],['환불 계산','할인 후 실결제액을 수량으로 나눠 계산합니다. 줄의 마지막 수량을 환불할 때 남은 금액을 모두 돌려주어 반올림 차이가 남지 않습니다.'],['현금 정산','예상 현금 = 시작 시재 + 현금 결제 − 현금 환불 + 기타 입금 − 기타 출금. 카드 등 다른 수단은 금고에 더하지 않습니다.'],['직원 역할','역할은 메뉴를 구분할 뿐입니다. 서버 인증이 없어 보안 기능이 아닙니다.'],['데이터 저장','브라우저의 IndexedDB에 저장합니다. 파일 경로, 주소, 미리보기 앱이 바뀌면 저장 공간도 달라져 데이터가 보이지 않을 수 있습니다. 백업 파일로 옮기세요.']].map(([t,b])=>html`<div><h3 style="font-size:16px;font-weight:700;margin-bottom:3px">${t}</h3><p class="muted" style="max-width:62ch">${b}</p></div>`)}
+  ${[['이 앱이 하는 일','주문, 결제 기록, 재고, 환불, 정산을 이 브라우저에서 관리해요. 서버로 전송되는 데이터는 없어요.'],['결제는 기록이에요','현금·카드·이체·간편결제는 외부에서 일어난 결제의 기록이에요. SERVIQ는 카드를 승인하거나 돈을 옮기지 않아요.'],['금액과 세금 계산','모든 금액은 원 단위 정수예요. 상품별 할인, 주문 할인, 포인트 순서로 적용하며, 나눌 때 생기는 1원 단위 차이는 최대 잔여법으로 배분해요. 세금 포함 가격은 세금 = 결제액 × 세율 ÷ (100 + 세율), 세금 별도 가격은 세금 = 공급가 × 세율 ÷ 100이고, 상품 줄마다 반올림(0.5 올림)해요.'],['매출 용어','총매출은 결제 기록의 합계, 순매출은 총매출에서 환불을 뺀 금액이에요. 세금을 포함한 금액이에요.'],['환불 계산','할인 후 실결제액을 수량으로 나눠 계산해요. 줄의 마지막 수량을 환불할 때 남은 금액을 모두 돌려주어 반올림 차이가 남지 않아요.'],['현금 정산','예상 현금 = 시작 시재 + 현금 결제 − 현금 환불 + 기타 입금 − 기타 출금. 카드 등 다른 수단은 금고에 더하지 않아요.'],['직원 역할','역할은 메뉴를 구분할 뿐이에요. 서버 인증이 없어 보안 기능이 아니에요.'],['데이터 저장','브라우저의 IndexedDB에 저장해요. 파일 경로, 주소, 미리보기 앱이 바뀌면 저장 공간도 달라져 데이터가 보이지 않을 수 있어요. 백업 파일로 옮기세요.']].map(([t,b])=>html`<div><h3 style="font-size:16px;font-weight:700;margin-bottom:3px">${t}</h3><p class="muted" style="max-width:62ch">${b}</p></div>`)}
   <button class="btn block" ${UI.a('go',{to:'diag'})}>실행 진단 열기</button></div>`}
 };
 Screens.diag={
   title:'실행 진단',
-  render(){const c=DB.caps;const row=(l,v,ok)=>html`<div class="li"><span class="grow">${l}</span>${ok==null?html`<span class="small muted">${v}</span>`:badge(ok?'paid':'unpaid',v)}</div>`;const M={idb:['IndexedDB','트랜잭션 저장'],ls:['localStorage','제한 모드: 트랜잭션 안전성이 낮고 용량이 작습니다'],memory:['임시 메모리','새로고침하면 모든 데이터가 사라집니다']}[DB.mode];
+  render(){const c=DB.caps;const row=(l,v,ok)=>html`<div class="li"><span class="grow">${l}</span>${ok==null?html`<span class="small muted">${v}</span>`:badge(ok?'paid':'unpaid',v)}</div>`;const M={idb:['IndexedDB','트랜잭션 저장'],ls:['localStorage','제한 모드: 트랜잭션 안전성이 낮고 용량이 작아요'],memory:['임시 메모리','새로고침하면 모든 데이터가 사라져요']}[DB.mode];
     return html`<div class="screen">${UI.sec('저장 방식','',html`<div class="group">${row('현재 저장소',M[0],DB.mode==='idb')}<div class="li small muted">${M[1]}</div>${row('영구 저장 허용',c.persisted?'허용됨':'보장되지 않음',!!c.persisted)}${row('실행 출처',c.origin)}</div>`)}
     ${UI.sec('브라우저 기능','',html`<div class="group">${row('IndexedDB',c.idb?'사용 가능':'사용 불가',c.idb)}${row('localStorage',c.ls?'사용 가능':'사용 불가',c.ls)}${row('Blob 다운로드',c.blob?'사용 가능':'사용 불가',c.blob)}${row('File API',c.file?'사용 가능':'사용 불가',c.file)}${row('Web Share',c.share?'사용 가능':'사용 불가',c.share)}${row('Clipboard',c.clipboard?'사용 가능':'대체 복사 사용',c.clipboard)}</div>`)}
     ${UI.sec('앱 정보','',html`<div class="group">${row('앱 버전',C.VERSION)}${row('스키마 버전',String(C.SCHEMA))}${C.STORES.filter(s=>['products','orders','payments','refunds','inventoryMovements'].includes(s)).map(s=>row(s,Data.maps[s].size+'건'))}</div>`)}
-    ${UI.sec('오류 로그',html`<button class="linkbtn" ${UI.a('integrity')}>무결성 검사</button>`,html`<div class="group">${Log.items.length?Log.items.slice(0,30).map(l=>html`<div class="li small"><span class="xs muted">${U.time(l.at)}</span><span class="grow">${l.m}</span></div>`):UI.empty('check','기록된 오류가 없습니다','')}</div>`)}</div>`}
+    ${UI.sec('오류 로그',html`<button class="linkbtn" ${UI.a('integrity')}>무결성 검사</button>`,html`<div class="group">${Log.items.length?Log.items.slice(0,30).map(l=>html`<div class="li small"><span class="xs muted">${U.time(l.at)}</span><span class="grow">${l.m}</span></div>`):UI.empty('check','기록된 오류가 없어요','')}</div>`)}</div>`}
 };
 /* ===== Global search + notifications ===== */
 const GlobalSearch={
   open(){Sheet.open({key:'gs',title:'검색',guard:false,state:{q:''},body:()=>html`<div class="stack"><div class="search">${ico('search')}<input class="input" type="search" data-bind="q" placeholder="상품, 주문번호, 고객" aria-label="전체 검색"></div><div data-gs></div></div>`,onBind:U.debounce(s=>{const b=s.el.querySelector('[data-gs]');if(b)b.innerHTML=ser(GlobalSearch.results(s.state.q))},120)})},
-  results(q){q=q.trim().toLowerCase();if(!q)return'';const ps=Data.active('products').filter(p=>p.name.toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q)).slice(0,6),os=Data.desc('orders').filter(o=>o.orderNumber.toLowerCase().includes(q)).slice(0,6),cs=Data.active('customers').filter(c=>c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)).slice(0,6);if(!ps.length&&!os.length&&!cs.length)return UI.empty('search','결과가 없습니다','다른 검색어를 입력해 보세요.');
+  results(q){q=q.trim().toLowerCase();if(!q)return'';const ps=Data.active('products').filter(p=>p.name.toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q)).slice(0,6),os=Data.desc('orders').filter(o=>o.orderNumber.toLowerCase().includes(q)).slice(0,6),cs=Data.active('customers').filter(c=>c.name.toLowerCase().includes(q)||(c.phone||'').includes(q)).slice(0,6);if(!ps.length&&!os.length&&!cs.length)return UI.empty('search','결과가 없어요','다른 검색어를 입력해 보세요.');
     return html`${ps.length?UI.sec('상품','',html`<div class="group">${ps.map(p=>html`<button class="li" ${UI.a('product.edit',{id:p.id})}><span class="grow t trunc">${p.name}</span><span class="amt">${won(p.price)}</span></button>`)}</div>`):''}${os.length?UI.sec('주문','',html`<div class="group">${os.map(orderRow)}</div>`):''}${cs.length?UI.sec('고객','',html`<div class="group">${cs.map(c=>html`<button class="li" ${UI.a('gs.cust',{id:c.id})}><span class="grow t">${c.name}</span></button>`)}</div>`):''}`}
 };
 const Notify={
-  items(){const out=[];if(DB.mode!=='idb')out.push(['alert',DB.mode==='ls'?'제한 저장 모드로 실행 중입니다. 백업을 권장합니다.':'임시 실행 모드입니다. 닫으면 데이터가 사라집니다.','backup']);const low=Analytics.lowStock();if(low.length)out.push(['box',`재고 부족 상품 ${low.length}개`,'inventory']);const un=Data.list('orders').filter(o=>o.paymentStatus==='unpaid'&&o.fulfillmentStatus!=='cancelled').length;if(un)out.push(['receipt',`미결제 주문 ${un}건`,'orders']);const s=SessionService.current();if(s&&Date.now()-s.openedAt>86400000)out.push(['clock','영업을 시작한 지 24시간이 지났습니다.','settlement']);return out},
-  open(){const it=this.items();Sheet.open({key:'noti',title:'알림',guard:false,body:it.length?html`<div class="group">${it.map(([i,t,to])=>html`<button class="li" ${UI.a('noti.go',{to})}><div class="thumb" style="width:34px;height:34px">${ico(i,'s')}</div><span class="grow">${t}</span></button>`)}</div>`:UI.empty('bell','새 알림이 없습니다','재고 부족과 미결제 주문을 알려 드립니다.')})}
+  items(){const out=[];if(DB.mode!=='idb')out.push(['alert',DB.mode==='ls'?'제한 저장 모드로 실행 중이에요. 백업을 권장해요.':'임시 실행 모드예요. 닫으면 데이터가 사라져요.','backup']);const low=Analytics.lowStock();if(low.length)out.push(['box',`재고 부족 상품 ${low.length}개`,'inventory']);const un=Data.list('orders').filter(o=>o.paymentStatus==='unpaid'&&o.fulfillmentStatus!=='cancelled').length;if(un)out.push(['receipt',`미결제 주문 ${un}건`,'orders']);const s=SessionService.current();if(s&&Date.now()-s.openedAt>86400000)out.push(['clock','영업을 시작한 지 24시간이 지났어요.','settlement']);return out},
+  open(){const it=this.items();Sheet.open({key:'noti',title:'알림',guard:false,body:it.length?html`<div class="group">${it.map(([i,t,to])=>html`<button class="li" ${UI.a('noti.go',{to})}><div class="thumb" style="width:34px;height:34px">${ico(i,'s')}</div><span class="grow">${t}</span></button>`)}</div>`:UI.empty('bell','새 알림이 없어요','재고 부족과 미결제 주문을 알려 드려요.')})}
 };
 Object.assign(Actions,{'gs.open':()=>GlobalSearch.open(),'noti.open':()=>Notify.open(),'noti.go':async d=>{await Sheet.closeAll(true);Nav.go(d.to)},'gs.cust':async d=>{await Sheet.closeAll(true);Nav.go('customer',{id:d.id})},
   go:d=>{const{to,...p}=d;delete p.a;if(TABS.some(t=>t[0]===to))return Nav.go(to);if(to==='stock'||to==='customer'||to==='session'||to==='diag'){if(Nav.cur.name===to&&Nav.cur.params.id===p.id)return;Nav.push(to,p);return}Nav.go(to,p)},
@@ -1792,14 +1793,14 @@ Object.assign(Actions,{'gs.open':()=>GlobalSearch.open(),'noti.open':()=>Notify.
 const Onboarding={
   st:null,
   open(tour){this.st={i:0,tour,name:'',industry:'cafe',taxInclusive:true,taxRate:'10'};this.paint()},
-  steps(){const s=this.st;const warn=DB.mode==='idb'?'':html`<div class="banner warn">${ico('alert','s')}<span>${DB.mode==='ls'?'지금 환경에서는 제한된 저장 방식만 쓸 수 있습니다.':'지금 환경에서는 저장소를 쓸 수 없어 창을 닫으면 설정과 데이터를 다시 입력해야 합니다.'}</span></div>`;
+  steps(){const s=this.st;const warn=DB.mode==='idb'?'':html`<div class="banner warn">${ico('alert','s')}<span>${DB.mode==='ls'?'지금 환경에서는 제한된 저장 방식만 쓸 수 있어요.':'지금 환경에서는 저장소를 쓸 수 없어 창을 닫으면 설정과 데이터를 다시 입력해야 해요.'}</span></div>`;
     return[
-    html`<div style="margin-bottom:22px">${new Safe(LOGO.s.replace('class="logo"','width="56" height="56"'))}</div><h2>매장 하루를 한 줄 테이프로.</h2><p class="muted">주문, 결제 기록, 재고, 환불, 정산을 한곳에서 봐요.</p>`,
+    html`<div style="margin-bottom:22px">${new Safe(LOGO.s.replace('class="logo"','width="56" height="56"'))}</div><h2>매장 관리를 시작해요</h2><p class="muted">주문, 재고, 정산을 이 기기에서 봐요.</p>`,
     html`<h2>매장 이름을 알려 주세요.</h2><div class="field"><label for="onb-name">매장명</label><input class="input" id="onb-name" maxlength="40" value="${s.name}" data-onb="name" placeholder="예: 동네 커피"></div>`,
     html`<h2>어떤 매장인가요?</h2><div class="stack" style="gap:8px">${Object.entries(C.INDUSTRY).map(([k,l])=>html`<button type="button" class="opt" ${UI.a('onb.set',{k:'industry',v:k})} ${ab('aria-pressed',s.industry===k)}>${l}</button>`)}</div>`,
-    html`<h2>세금은 어떻게 계산할까요?</h2><div class="stack">${UI.seg('onb.set2',String(s.taxInclusive),[['true','가격에 세금 포함'],['false','세금 별도']])}<div class="field"><label for="onb-tax">기본 세율 (%)</label><input class="input num" id="onb-tax" inputmode="decimal" value="${s.taxRate}" data-onb="taxRate"></div><p class="small muted">한국 소매 가격은 보통 부가세 10% 포함입니다. 설정에서 바꿀 수 있습니다.</p></div>`,
-    html`<h2>데이터는 이 브라우저에만 저장됩니다.</h2>${warn}<p class="muted" style="margin-bottom:10px">서버에 보관되지 않습니다. 브라우저 데이터를 지우거나, 파일을 여는 앱이나 주소가 바뀌면 데이터가 보이지 않을 수 있습니다.</p><p class="muted">설정의 백업·복원에서 JSON 파일로 정기적으로 백업하세요. 카드 승인 같은 실제 결제 기능은 없습니다.</p>`,
-    html`<h2>준비됐습니다.</h2><p class="muted">상품을 등록하고 첫 주문을 받아 보세요. 숫자는 모두 0에서 시작합니다.</p>`]},
+    html`<h2>세금은 어떻게 계산할까요?</h2><div class="stack">${UI.seg('onb.set2',String(s.taxInclusive),[['true','가격에 세금 포함'],['false','세금 별도']])}<div class="field"><label for="onb-tax">기본 세율 (%)</label><input class="input num" id="onb-tax" inputmode="decimal" value="${s.taxRate}" data-onb="taxRate"></div><p class="small muted">한국 소매 가격은 보통 부가세 10% 포함이에요. 설정에서 바꿀 수 있어요.</p></div>`,
+    html`<h2>데이터는 이 브라우저에만 저장돼요.</h2>${warn}<p class="muted" style="margin-bottom:10px">서버에 보관되지 않아요. 브라우저 데이터를 지우거나, 파일을 여는 앱이나 주소가 바뀌면 데이터가 보이지 않을 수 있어요.</p><p class="muted">설정의 백업·복원에서 JSON 파일로 정기적으로 백업하세요. 카드 승인 같은 실제 결제 기능은 없어요.</p>`,
+    html`<h2>준비됐어요.</h2><p class="muted">상품을 등록하고 첫 주문을 받아 보세요. 숫자는 모두 0에서 시작해요.</p>`]},
   paint(){let el=document.getElementById('onb');if(!el){el=document.createElement('div');el.id='onb';document.body.append(el);el.addEventListener('input',e=>{const k=e.target.dataset.onb;if(k)this.st[k]=e.target.value})}
     const steps=this.steps(),i=this.st.i;el.innerHTML=html`<div class="onb-in"><div class="onb-prog" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${i+1}">${steps.map((_,x)=>html`<i class="${x<=i?'on':''}"></i>`)}</div><div class="onb-b">${steps[i]}</div><div class="onb-f">${i>0?html`<button class="btn lg" ${UI.a('onb.prev')}>이전</button>`:''}<button class="btn primary lg grow" ${UI.a('onb.next')} data-testid="onb-next">${i===steps.length-1?(this.st.tour?'닫기':'시작하기'):'다음'}</button></div></div>`.s;
     if(i===0&&this.st.tour&&!el.querySelector('[data-skip]')){const b=document.createElement('button');b.className='btn ghost';b.dataset.skip=1;b.dataset.a='onb.close';b.textContent='닫기';el.querySelector('.onb-f').prepend(b)}
@@ -1838,23 +1839,23 @@ const App={
   empName(){const e=this.emp();return e?e.name:''},
   setEmp(id){try{localStorage.setItem('serviq.emp',id)}catch(e){}const s=this.settings();if(s)s.currentEmployeeId=id},
   can(p){const e=this.emp();return !e||PERM[p].includes(e.role)},
-  deny(){Toast.err('현재 작업자의 역할로는 사용할 수 없는 메뉴입니다.')},
+  deny(){Toast.err('현재 작업자의 역할로는 사용할 수 없는 메뉴예요.')},
   /* A key stays the same until the action really succeeds, so retries stay idempotent. */
   pending(k){return this.pendingIds[k]=this.pendingIds[k]||U.uid()},
   clearPending(k){delete this.pendingIds[k]},
-  err(e){if(e instanceof UserError){Toast.err(e.message);return}Log.add((e&&e.stack)||String(e));Toast.err('처리하지 못했습니다. 데이터는 변경되지 않았습니다.')},
+  err(e){if(e instanceof UserError){Toast.err(e.message);return}Log.add((e&&e.stack)||String(e));Toast.err('처리하지 못했어요. 데이터는 변경되지 않았어요.')},
   async saveSettings(patch){await DB.tx(['settings','auditLogs'],async ctx=>{const s=await ctx.get('settings','main');Object.assign(s,patch);await ctx.put('settings',touch(s));await audit(ctx,'SETTINGS','설정 변경: '+Object.keys(patch).join(', '))});this.applyUI()},
   applyUI(){const s=this.settings()||{},r=document.documentElement;const dark=s.theme==='dark'||(s.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=dark?'dark':'light';r.dataset.density=s.density||'comfortable';r.dataset.motion=s.reduceMotion?'reduce':'';try{localStorage.setItem(C.LS_UI,JSON.stringify({theme:s.theme,density:s.density,reduceMotion:s.reduceMotion}))}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0E1118':'#F7F8FA'},
-  modeBanner(){if(DB.mode==='idb')return'';return html`<div class="banner ${DB.mode==='memory'?'err':'warn'}">${ico('alert','s')}<span>${DB.mode==='memory'?'임시 실행 모드: 창을 닫으면 데이터가 사라집니다.':'제한 저장 모드: 백업을 권장합니다.'}</span><button class="btn sm" ${UI.a('go',{to:'backup'})}>백업</button></div>`},
+  modeBanner(){if(DB.mode==='idb')return'';return html`<div class="banner ${DB.mode==='memory'?'err':'warn'}">${ico('alert','s')}<span>${DB.mode==='memory'?'임시 실행 모드: 창을 닫으면 데이터가 사라져요.':'제한 저장 모드: 백업을 권장해요.'}</span><button class="btn sm" ${UI.a('go',{to:'backup'})}>백업</button></div>`},
   paintChrome(){const c=Nav.cur,s=Screens[c.name]||{},st=Nav.stack.length,store=Data.get('stores',C.STORE_ID);const bar=document.getElementById('appbar');const n=Notify.items().length;
     bar.innerHTML=html`${st>1?html`<button class="iconbtn" aria-label="뒤로" ${UI.a('nav.back')}>${ico('back')}</button>`:''}${s.brand?html`<div class="brandline">${LOGO}<div class="grow"><div class="store trunc">${store?store.name:'SERVIQ'}</div><div class="sub">${U.today()}</div></div></div>`:html`<h1>${s.title||''}</h1>`}${s.brand?html`<button class="iconbtn" aria-label="전체 검색" ${UI.a('gs.open')}>${ico('search')}</button><button class="iconbtn" aria-label="알림 ${n}개" ${UI.a('noti.open')}>${ico('bell')}${n?html`<span class="dot">${n}</span>`:''}</button><button class="iconbtn" aria-label="설정" ${UI.a('go',{to:'settings'})}>${ico('gear')}</button>`:s.actions?s.actions(c.params):''}`.s;
     document.getElementById('tabbar').innerHTML=TABS.map(([t,l,i])=>html`<button class="tab" ${UI.a('nav.tab',{t})} ${Nav.tab===t?new Safe('aria-current="page"'):''}>${ico(i)}<span>${l}</span></button>`.s).join('');
     const set=this.settings()||{};const cur=Nav.stack[1]?Nav.stack[1].name:Nav.tab;const item=([k,l,i])=>html`<button class="side-item" ${UI.a('nav.side',{to:k})} ${cur===k?new Safe('aria-current="page"'):''}>${ico(i)}${l}</button>`;
-    document.getElementById('sidebar').innerHTML=html`<div class="side-brand">${LOGO}<b>SERVIQ</b></div>${TABS.filter(t=>t[0]!=='more').map(item)}<div class="side-gap"></div>${MORE.filter(([k])=>k!=='tables'||set.tablesEnabled).map(item)}`.s},
+    document.getElementById('sidebar').innerHTML=html`<div class="side-brand">${LOGO}<b>SERVIQ</b></div>${TABS.filter(t=>t[0]!=='more').map(item)}<div class="side-gap"></div>${this.side?this.side(item):MORE.filter(([k])=>k!=='tables'||set.tablesEnabled).map(item)}`.s},
   /* Failure here shows an error state in the view rather than a white screen. */
   render(scroll){const v=document.getElementById('view'),c=Nav.cur;this.paintChrome();
     try{const s=Screens[c.name];v.innerHTML=ser(s.render(c.params))}
-    catch(e){Log.add(e.stack||e.message);v.innerHTML=html`<div class="errbox">${UI.empty('alert','화면을 표시하지 못했습니다','데이터는 안전합니다. 다른 화면으로 이동하거나 다시 시도하세요.',html`<button class="btn" ${UI.a('app.retry')}>새로고침</button>`)}</div>`.s}
+    catch(e){Log.add(e.stack||e.message);v.innerHTML=html`<div class="errbox">${UI.empty('alert','화면을 표시하지 못했어요','데이터는 안전해요. 다른 화면으로 이동하거나 다시 시도하세요.',html`<button class="btn" ${UI.a('app.retry')}>새로고침</button>`)}</div>`.s}
     v.scrollTop=scroll||0;document.getElementById('appbar').classList.toggle('scrolled',v.scrollTop>4)},
   rerender(){this.render(document.getElementById('view').scrollTop)},
   refresh(){if(!document.getElementById('shell-ready'))return;this.rerender();const s=Sheet.top();if(s&&s.key==='tbl')Sheet.paint(s)},
@@ -1869,14 +1870,15 @@ const App={
   async boot(){try{Nav.init();Events.init();await DB.init();
       matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>this.applyUI());
       document.getElementById('boot').remove();await this.start()}
-    catch(e){Log.add(e.stack||e.message);const b=document.getElementById('boot');if(b)b.innerHTML=html`<div class="errbox">${UI.empty('alert','앱을 시작하지 못했습니다',(e&&e.message)||'알 수 없는 오류',html`<button class="btn" ${UI.a('app.retry')}>다시 시도</button>`)}</div>`.s}}
+    catch(e){Log.add(e.stack||e.message);const b=document.getElementById('boot');if(b)b.innerHTML=html`<div class="errbox">${UI.empty('alert','앱을 시작하지 못했어요',(e&&e.message)||'알 수 없는 오류',html`<button class="btn" ${UI.a('app.retry')}>다시 시도</button>`)}</div>`.s}}
 };
-window.SERVIQ={App,Data,DB,Pricing,Money,Integrity,Backup,C,OrderService,RefundService,SessionService,version:C.VERSION};
-App.boot();
+window.SERVIQ={_:{C,U,Money,won,Data,DB,rec,touch,audit,V,UserError,html,ser,Safe,esc,ico,ICONS,UI,Toast,Sheet,Dialog,Form,Chart,TABS,MORE,Nav,Actions,Screens,Cart,App,Analytics,CatalogService,InventoryService,OrderService,PeopleService,Period,Files,Receipt,Pricing,Haptic,orderRow},boot(){if(!this.on){this.on=1;App.boot()}},App,Data,DB,Pricing,Money,Integrity,Backup,C,OrderService,RefundService,SessionService,version:C.VERSION};
 
 })();
 </script>
-<script src="./ux.js" defer></script>
+<script src="./plus.js?v=700" onerror="SERVIQ.boot()"></script>
+<script>SERVIQ.boot()</script>
+<script src="./ux.js?v=700" defer></script>
 <!-- TW HUB에서 열었을 때: 허브로 돌아가는 닫기 버튼 (?from=tw-hub) -->
 <style>.twhub-back{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:max(10px,env(safe-area-inset-left,0px));z-index:2147483647;width:44px;height:44px;display:grid;place-items:center;padding:0;margin:0;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(15,17,21,.74);color:#fff;font:700 17px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.35)}.twhub-back:focus-visible{outline:3px solid #ff6a2c;outline-offset:3px}.twhub-back:active{transform:scale(.94)}</style>
 <script>/* TW HUB ?from=tw-hub → 닫기 (허브 안이면 부모에게 닫기 요청, 새 창이면 허브로 이동) */ (function(){try{ if(!/[?&]from=tw-hub/.test(location.search)) return; if(window.self!==window.top) return; /* 허브 뷰어(iframe) 안에서는 허브 상단 바의 X만 남긴다 */ var b=document.createElement('button'); b.type='button'; b.className='twhub-back'; b.textContent='✕'; b.setAttribute('aria-label','닫기'); b.title='TW HUB로 돌아가기'; b.onclick=function(){ try{ if(window.parent&&window.parent!==window){ window.parent.postMessage({type:'twhub-close'},'*'); return; } }catch(e){} location.href='https://tarrypotter.github.io/tw-hub/'; }; document.body.appendChild(b); }catch(e){}})();</script>
